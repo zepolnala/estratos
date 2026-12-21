@@ -26,7 +26,7 @@ main{flex:1;position:relative}
 #mapa{position:absolute;inset:0}
 #niebla{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:400}
 .leaflet-control-attribution{font-size:10px}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{border:0;background:none;color:var(--soft);font-weight:600;font-size:12px;min-height:56px;cursor:pointer;display:grid;justify-items:center;gap:2px;padding-top:8px}
 nav button svg{width:22px;height:22px}
 nav button[aria-selected=true]{color:var(--ink)}
@@ -73,6 +73,18 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .toast.on{transform:none}
 .ajuste{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
 .ajuste input{width:24px;height:24px;accent-color:var(--teal)}
+.par{border-top:1px solid var(--line);padding:14px 0}
+.par h3{font-size:24px;margin:2px 0 6px}
+.par .n{font-size:13px;color:var(--soft)}
+.par.ya .n{color:var(--teal);font-weight:700}
+.par.no{opacity:.55}
+.pista{background:#22160f;color:#fff;border-radius:18px;padding:16px;margin:10px 0}
+.pista b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:22px;margin-bottom:4px}
+.calor{display:flex;justify-content:space-between;font-size:14px;color:#e9c9b4;margin-top:10px}
+.termo{height:10px;border-radius:9px;background:#4a3a32;overflow:hidden;margin-top:6px}
+.termo span{display:block;height:100%;background:linear-gradient(90deg,#0f8a83,#e0703f)}
+.relato{font-style:italic;border-left:3px solid var(--clay);padding-left:12px;margin:8px 0}
+.final{background:#fff4ec;border-radius:18px;padding:16px;margin-top:12px}
 .cred{font-size:13px;color:var(--soft);margin-top:18px}
 .cred a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -92,12 +104,14 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
    </div>
   </section>
   <section class="vista" id="v-pasaporte"><div class="pag" id="pasaporte"></div></section>
+  <section class="vista" id="v-misterio"><div class="pag" id="misterio"></div></section>
   <section class="vista" id="v-hallazgos"><div class="pag" id="hallazgos"></div></section>
  </main>
  <nav role="tablist">
   <button role="tab" type="button" data-v="mapa" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Paseo</button>
   <button role="tab" type="button" data-v="pasaporte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16.5h7"/></svg>Pasaporte</button>
   <button role="tab" type="button" data-v="hallazgos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Hallazgos</button>
+  <button role="tab" type="button" data-v="misterio" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/><path d="M10.5 8v3M10.5 13.2v.1"/></svg>Misterio</button>
  </nav>
 </div>
 <div id="hoja" role="dialog" aria-modal="false" aria-labelledby="h-tit">
@@ -114,7 +128,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
 const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'})).then(r=>r.json());
 const CLAVE='estratos-ba-1';
-let g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:false,voz:true};
+let g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:false,voz:true,mis:{}};
 try{Object.assign(g,JSON.parse(localStorage.getItem(CLAVE)||'{}'))}catch(e){}
 const guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(g))}catch(e){}};
 const dist=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
@@ -252,6 +266,7 @@ function mueve(la,lo,precision){
  if(!ultimaCarga||dist(ultimaCarga[0],ultimaCarga[1],la,lo)>500)carga(pos);
  if(precision)chip(precision>60?`El GPS va impreciso (±${Math.round(precision)} m). Espera un poco al aire libre.`:'');
  if(acompanando)vigila();
+ misterioCerca();
 }
 function cercanos(){return [...lugares.values()].map(p=>({p,d:dist(pos[0],pos[1],p.la,p.lo)})).sort((a,b)=>a.d-b.d)}
 const historico=p=>{const h=new Date().getFullYear();return (p.tx.match(/\b1[5-9]\d\d\b/g)||[]).some(y=>h-+y>=50)};
@@ -297,6 +312,7 @@ document.querySelector('nav').addEventListener('click',e=>{
  if(b.dataset.v==='mapa'){mapa.invalidateSize();niebla()}
  if(b.dataset.v==='pasaporte')pasaporte();
  if(b.dataset.v==='hallazgos')hallazgos();
+ if(b.dataset.v==='misterio')misterio();
 });
 function pasaporte(){
  const n=Object.keys(g.barrios).length,o=Object.keys(g.oidos).length;
@@ -317,12 +333,70 @@ let confirma=false;
 $('pasaporte').addEventListener('click',e=>{
  if(e.target.id!=='a-cero')return;
  if(!confirma){confirma=true;e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{confirma=false;if(e.target.isConnected)e.target.textContent='Borrar'},4000);return}
- g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:g.casa,voz:g.voz};guarda();confirma=false;pasaporte();pinta();niebla();
+ g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:g.casa,voz:g.voz,mis:{}};guarda();confirma=false;pasaporte();pinta();niebla();
 });
 function hallazgos(){
  $('hallazgos').innerHTML=`<h2>Hallazgos</h2><p style="color:var(--soft);margin:0 0 10px">Cada vez que llegas a un lugar con fotos antiguas, la más vieja es tuya.</p>`+
  (g.hallazgos.length?g.hallazgos.map(h=>`<div class="hall"><img src="${esc(h.src)}" alt=""><div><b>${esc(h.t)}</b><small>Foto de ${h.a} · encontrada el ${esc(h.cuando)}</small><small><a href="${esc(h.url)}" target="_blank" rel="noopener" style="color:inherit">Ver en Wikimedia Commons</a></small></div></div>`).join(''):`<div class="vacio">Todavía nada. Sal a caminar: Plaza de Mayo, el Cabildo y Caminito tienen fotos de hace más de cien años.</div>`);
 }
+/* el misterio de San Telmo: relato inventado, hechos y lugares reales */
+const MIS=[
+ {id:'dorrego',n:'Plaza Dorrego',la:-34.62047,lo:-58.37178,
+  pista:'Empieza donde paraban las carretas antes de cruzar el arroyo. Hoy, los domingos, se llena de antigüedades.',
+  hecho:'Antes de ser plaza, este cuarto de manzana se llamaba Hueco del Alto o Alto de las carretas: los carros de bueyes se detenían aquí antes de cruzar el arroyo Tercero del Sur, que corría por donde hoy están la calle Defensa y el Pasaje San Lorenzo. Lleva el nombre de Manuel Dorrego desde 1900, y la feria de los domingos se hace desde 1970.',
+  fuente:['Wikipedia, Plaza Dorrego','https://es.wikipedia.org/wiki/Plaza_Dorrego'],
+  relato:'Marzo de 1871. La fiebre amarilla vacía San Telmo y las familias que pueden huyen al norte. Clara se queda. Antes de que su hermano Tomás se vaya, le deja una sola instrucción: «Si quieres saber por qué no vengo, sigue el arroyo».'},
+ {id:'minima',n:'Casa Mínima',la:-34.61676,lo:-58.37135,
+  pista:'Sigue el arroyo hacia el norte, hasta un pasaje que fue su cauce. Allí está la casa más angosta de la ciudad.',
+  hecho:'Mide 3,27 metros de ancho y 13 de fondo. El barrio cuenta que se la regalaron en 1813 a un esclavo liberado, pero es una leyenda: en 1813 solo se declaró la libertad de vientres, y la esclavitud no se abolió hasta 1853.',
+  fuente:['Wikipedia, Casa Mínima','https://es.wikipedia.org/wiki/Casa_M%C3%ADnima'],
+  relato:'En la puerta verde, una nota con la letra de Clara: «No creas todo lo que se cuenta en este barrio. Busca la casa que se llamaba como el pasaje de la plaza».'},
+ {id:'iglesia',n:'Iglesia de San Pedro Telmo',la:-34.62096,lo:-58.37058,
+  pista:'Junto a Plaza Dorrego hay un pasaje llamado Bethlem. Busca la iglesia que se llamó Belén cuando la levantaron los jesuitas.',
+  hecho:'Los jesuitas empezaron a construirla en 1734 con el nombre de Iglesia de Nuestra Señora de Belén. Se terminó y se reformó mucho después, pero conserva gran parte de la obra original: es una de las iglesias más antiguas de la ciudad.',
+  fuente:['Wikipedia, Iglesia de San Pedro Telmo','https://es.wikipedia.org/wiki/Iglesia_de_San_Pedro_Telmo_(Buenos_Aires)'],
+  relato:'El sacristán recuerda a Clara: viene cada mañana a buscar mantas y agua limpia. «Dijo que, si alguien preguntaba, fuera a ver lo que todavía no existe».'},
+ {id:'mercado',n:'Mercado de San Telmo',la:-34.61905,lo:-58.37251,
+  pista:'Busca un techo de hierro y vidrio que se levantó en 1897, con su entrada principal en Bolívar y Carlos Calvo.',
+  hecho:'Lo proyectó el ingeniero arquitecto Juan Antonio Buschiazzo para Antonio Devoto. El cuerpo central, con entrada por Bolívar y Carlos Calvo, es de 1897; en 1930 se le añadieron los brazos hacia Defensa y Estados Unidos.',
+  fuente:['Wikipedia, Mercado de San Telmo','https://es.wikipedia.org/wiki/Mercado_de_San_Telmo'],
+  relato:'Aquí no había nada en 1871: el mercado llegó veintiséis años después. En una de sus columnas alguien dejó grabadas unas iniciales, C. y T., y una flecha hacia el sur, hacia la barranca.'},
+ {id:'lezama',n:'Parque Lezama',la:-34.62667,lo:-58.36944,
+  pista:'Baja por Defensa hasta la barranca donde, según algunos historiadores, empezó la ciudad.',
+  hecho:'Algunos historiadores creen que aquí fundó Pedro de Mendoza la primera Buenos Aires en 1536, una ciudad que luego se abandonó; otros lo dudan, porque no hay pruebas arqueológicas. En 1937 se inauguró en el parque un gran monumento a Mendoza, y en su terreno está el Museo Histórico Nacional.',
+  fuente:['Turismo de Buenos Aires, Parque Lezama','https://turismo.buenosaires.gob.ar/es/atractivo/parque-lezama'],
+  relato:'Al pie de la barranca, la última página: «Tomás, me quedé a cuidar a los que no podían irse. Vuelve cuando llegue el frío, que dicen que se lleva la fiebre. Te espero donde empezó todo».'}
+];
+const misIdx=()=>MIS.findIndex(x=>!g.mis[x.id]);
+function misterioCerca(){
+ if(!pos)return;const i=misIdx();if(i<0)return;const x=MIS[i];
+ if(dist(pos[0],pos[1],x.la,x.lo)<=60){
+  g.mis[x.id]=new Date().toLocaleDateString('es-AR');guarda();navigator.vibrate?.([100,60,100,60,200]);
+  aviso(`Misterio: encontraste ${x.n}`);speechSynthesis?.cancel();di(`${x.n}. ${x.hecho} ${x.relato}`+(i===MIS.length-1?' Resolviste el misterio de San Telmo.':` Siguiente pista: ${MIS[i+1].pista}`));
+ }
+ if(document.getElementById('v-misterio').classList.contains('on'))misterio();
+}
+function misterio(){
+ const i=misIdx(),hechos=MIS.filter(x=>g.mis[x.id]).length;
+ let calor='';
+ if(i>=0){
+  const x=MIS[i];
+  if(pos){const d=dist(pos[0],pos[1],x.la,x.lo),t=Math.max(4,Math.min(100,100-d/15));
+   const pal=d<100?'Quemas':d<300?'Caliente':d<700?'Tibio':d<1500?'Frío':'Helado';
+   calor=`<div class="calor"><span>${pal}</span><span>${d<1000?Math.round(d)+' m':(d/1000).toLocaleString('es-AR',{maximumFractionDigits:1})+' km'}</span></div><div class="termo"><span style="width:${t}%"></span></div>`;
+  }else calor='<div class="calor"><span>Toca «Acompañarme» en Paseo para saber si vas caliente.</span></div>';
+ }
+ $('misterio').innerHTML=`<h2>El arroyo que nadie ve</h2>
+ <p style="color:var(--soft);margin:0 0 6px">El misterio de San Telmo · ${hechos} de ${MIS.length} lugares. El relato de Clara es inventado; los lugares y los hechos son reales, con su fuente.</p>
+ ${i>=0?`<div class="pista"><b>Pista ${i+1}</b>${esc(MIS[i].pista)}${calor}</div>`:`<div class="final"><b>Resolviste el misterio de San Telmo.</b><br>Clara siguió el arroyo hasta el final. Ahora tú también.</div>`}
+ ${MIS.map((x,k)=>g.mis[x.id]?`<div class="par ya"><span class="n">${k+1} · encontrado el ${esc(g.mis[x.id])}</span><h3>${esc(x.n)}</h3><p class="relato">${esc(x.relato)}</p><p style="margin:6px 0">${esc(x.hecho)}</p><p class="src">Fuente: <a href="${x.fuente[1]}" target="_blank" rel="noopener">${esc(x.fuente[0])}</a></p><button class="btn sec" type="button" data-oir="${k}" style="box-shadow:none;border:1px solid var(--line)">Escuchar</button></div>`
+  :`<div class="par no"><span class="n">${k+1}</span><h3>${k===i?'Por descubrir':'Bloqueado'}</h3></div>`).join('')}
+ <div class="ajuste" style="margin-top:10px"><span>Volver a empezar el misterio</span><button class="btn sec" type="button" id="mis-cero" style="box-shadow:none;border:1px solid var(--line)">Empezar</button></div>`;
+}
+$('misterio').addEventListener('click',e=>{
+ const o=e.target.closest('[data-oir]');if(o){const x=MIS[+o.dataset.oir];speechSynthesis?.cancel();di(`${x.n}. ${x.hecho} ${x.relato}`);return}
+ if(e.target.id==='mis-cero'){g.mis={};guarda();misterio()}
+});
 niebla();
 }
 </script>
