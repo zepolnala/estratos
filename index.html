@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estratos, Buenos Aires</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a8432a">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--clay:#a8432a;--clay2:#8a3220;--teal:#0f8a83;--ink:#22160f;--soft:#7a6a60;--paper:#fffaf5;--line:#efe2d8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow:hidden}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button{font:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{background:var(--clay);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+header h1{font-size:26px}
+#barrio{font-size:14px;color:#fbe6d8;text-align:right}
+#barrio b{display:block;color:#fff;font-size:16px}
+main{flex:1;position:relative}
+.vista{position:absolute;inset:0;display:none;overflow-y:auto}
+.vista.on{display:block}
+#mapa{position:absolute;inset:0}
+#niebla{position:absolute;inset:0;pointer-events:none;z-index:400}
+.leaflet-control-attribution{font-size:10px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;background:none;color:var(--soft);font-weight:600;font-size:12px;min-height:56px;cursor:pointer;display:grid;justify-items:center;gap:2px;padding-top:8px}
+nav button svg{width:22px;height:22px}
+nav button[aria-selected=true]{color:var(--ink)}
+nav button[aria-selected=true] svg{color:var(--teal)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fab{position:absolute;z-index:500;left:12px;right:12px;bottom:12px;display:flex;gap:8px}
+.btn{border:0;border-radius:99px;background:var(--teal);color:#fff;font-weight:700;font-size:16px;padding:12px 18px;min-height:48px;cursor:pointer;flex:1;box-shadow:0 6px 16px #0003}
+.btn.sec{background:#fff;color:var(--ink);flex:none}
+.btn.stop{background:var(--ink)}
+.chip{position:absolute;z-index:500;top:10px;left:12px;right:12px;background:#22160fe6;color:#fff;border-radius:14px;padding:8px 12px;font-size:14px;display:none}
+.chip.on{display:block}
+/* hoja del lugar */
+#hoja{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px #0004;max-height:82%;display:none;flex-direction:column}
+#hoja.on{display:flex}
+.asa{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;gap:10px}
+.asa h2{font-size:28px}
+.x{border:0;background:#f3e7dd;border-radius:50%;width:44px;height:44px;flex:none;cursor:pointer;font-size:20px}
+.hc{overflow-y:auto;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+.seg{display:flex;gap:4px;background:#f3e7dd;border-radius:14px;padding:4px;margin:6px 0 12px;overflow-x:auto}
+.seg button{flex:1 0 auto;border:0;border-radius:10px;background:none;font-weight:600;font-size:13px;color:var(--soft);min-height:44px;padding:0 10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--clay);box-shadow:0 1px 3px #0002}
+.foto{width:100%;border-radius:14px;display:block;background:#eadbd0}
+.pie{font-size:13px;color:var(--soft);margin:6px 0 14px}
+.pie a,.src a{color:inherit}
+.tx{font-size:16px;margin:0 0 10px}
+.src{font-size:13px;color:var(--soft)}
+.fila{display:flex;gap:8px;margin:10px 0}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:2px 10px;background:var(--ink);color:#fff}
+/* pasaporte y hallazgos */
+.pag{padding:16px 16px 24px;max-width:720px;margin:0 auto}
+.pag h2{font-size:32px;margin:4px 0 8px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:8px 0 16px}
+.nums b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:40px;line-height:1;color:var(--clay)}
+.nums span{font-size:13px;color:var(--soft)}
+.sellos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.sello{aspect-ratio:1;border-radius:50%;border:2px dashed #d9c4b6;display:grid;place-items:center;text-align:center;font-size:12px;line-height:1.15;color:#a89488;padding:8px}
+.sello.y{border:3px solid var(--clay);color:var(--clay);font-weight:700;background:#fff4ec}
+.sello.y:nth-child(3n){border-color:var(--teal);color:var(--teal);background:#effaf8}
+.hall{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.hall img{width:96px;height:96px;object-fit:cover;border-radius:12px}
+.hall small{display:block;color:var(--soft);font-size:13px}
+.vacio{color:var(--soft);background:#f7efe8;border-radius:16px;padding:16px}
+.toast{position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));z-index:30;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-size:15px;transform:translateY(-200%);transition:transform .3s}
+.toast.on{transform:none}
+.ajuste{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.ajuste input{width:24px;height:24px;accent-color:var(--teal)}
+.cred{font-size:13px;color:var(--soft);margin-top:18px}
+.cred a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><h1>Estratos</h1><div id="barrio"><b>Buenos Aires</b>busco dónde estás</div></header>
+ <main>
+  <section class="vista on" id="v-mapa">
+   <div id="mapa"></div>
+   <canvas id="niebla"></canvas>
+   <div class="chip" id="chip"></div>
+   <div class="fab">
+    <button class="btn" id="ir" type="button">Acompañarme</button>
+    <button class="btn sec" id="cerca" type="button">Lo más cerca</button>
+   </div>
+  </section>
+  <section class="vista" id="v-pasaporte"><div class="pag" id="pasaporte"></div></section>
+  <section class="vista" id="v-hallazgos"><div class="pag" id="hallazgos"></div></section>
+ </main>
+ <nav role="tablist">
+  <button role="tab" type="button" data-v="mapa" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Paseo</button>
+  <button role="tab" type="button" data-v="pasaporte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16.5h7"/></svg>Pasaporte</button>
+  <button role="tab" type="button" data-v="hallazgos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Hallazgos</button>
+ </nav>
+</div>
+<div id="hoja" role="dialog" aria-modal="false" aria-labelledby="h-tit">
+ <div class="asa"><h2 id="h-tit"></h2><button class="x" id="h-x" type="button" aria-label="Cerrar">×</button></div>
+ <div class="hc" id="h-c"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
+const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'})).then(r=>r.json());
+const CLAVE='estratos-ba-1';
+let g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:false,voz:true};
+try{Object.assign(g,JSON.parse(localStorage.getItem(CLAVE)||'{}'))}catch(e){}
+const guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(g))}catch(e){}};
+const dist=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
+
+/* mapa */
+const mapa=L.map('mapa',{zoomControl:false}).setView([-34.6037,-58.3816],15);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mapa);
+const yo=L.circleMarker([0,0],{radius:9,color:'#fff',weight:3,fillColor:'#0f8a83',fillOpacity:1});
+const capaLugares=L.layerGroup().addTo(mapa);
+const lugares=new Map();
+let pos=null,ultimaCarga=null,acompanando=false,reloj=null,ultimaVoz=0,cerrojo=null,abierto=null;
+
+/* niebla */
+const cv=$('niebla'),cx=cv.getContext('2d');
+function niebla(){
+ const w=cv.clientWidth,h=cv.clientHeight,k=devicePixelRatio||1;
+ if(cv.width!==w*k||cv.height!==h*k){cv.width=w*k;cv.height=h*k}
+ cx.setTransform(k,0,0,k,0,0);cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);
+ cx.fillStyle='rgba(78,64,58,.62)';cx.fillRect(0,0,w,h);
+ cx.globalCompositeOperation='destination-out';
+ const z=mapa.getZoom(),mpp=156543.03*Math.cos(mapa.getCenter().lat*Math.PI/180)/2**z,rad=Math.max(6,60/mpp);
+ const b=mapa.getBounds().pad(.2);
+ cx.fillStyle='#000';
+ for(const [la,lo] of g.rastro){if(!b.contains([la,lo]))continue;const p=mapa.latLngToContainerPoint([la,lo]);cx.beginPath();cx.arc(p.x,p.y,rad,0,7);cx.fill()}
+}
+mapa.on('move zoom resize',niebla);addEventListener('resize',()=>{mapa.invalidateSize();niebla()});
+
+/* barrios */
+let barrios=[];
+fetch('barrios.json').then(r=>r.json()).then(d=>{barrios=d;if(pos)donde(pos)});
+const dentro=(x,y,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+const bonito=n=>({'Agronomia':'Agronomía','Constitucion':'Constitución','Nuñez':'Núñez','San Cristobal':'San Cristóbal','San Nicolas':'San Nicolás','Velez Sarsfield':'Vélez Sarsfield','Villa Del Parque':'Villa del Parque','Villa Gral. Mitre':'Villa General Mitre','Villa Ortuzar':'Villa Ortúzar','Villa Pueyrredon':'Villa Pueyrredón'}[n]||n);
+function donde([la,lo]){
+ const b=barrios.find(b=>b.g.some(p=>dentro(lo,la,p[0])&&!p.slice(1).some(h=>dentro(lo,la,h))));
+ $('barrio').innerHTML=b?`<b>${esc(bonito(b.n))}</b>Comuna ${esc(b.c)}`:'<b>Fuera de la Ciudad</b>los barrios son de CABA';
+ if(b&&!g.barrios[b.n]){g.barrios[b.n]=new Date().toLocaleDateString('es-AR');guarda();aviso(`Sello nuevo en el pasaporte: ${bonito(b.n)}`);if(acompanando)di(`Entraste en ${bonito(b.n)}.`)}
+}
+
+/* lugares de Wikipedia */
+async function carga([la,lo]){
+ ultimaCarga=[la,lo];
+ try{
+  const d=await api(WP,{action:'query',list:'geosearch',gscoord:`${la}|${lo}`,gsradius:1500,gslimit:150});
+  for(const p of d.query?.geosearch||[])if(!lugares.has(p.pageid))lugares.set(p.pageid,{id:p.pageid,t:p.title,la:p.lat,lo:p.lon});
+  pinta();
+ }catch(e){chip('Sin conexión: no puedo traer los lugares de Wikipedia.')}
+}
+function pinta(){
+ capaLugares.clearLayers();
+ for(const p of lugares.values()){
+  const o=g.oidos[p.id];
+  L.circleMarker([p.la,p.lo],{radius:7,color:o?'#fff':'#a8432a',weight:2.5,fillColor:o?'#a8432a':'#fff',fillOpacity:1}).bindTooltip(p.t,{direction:'top'}).on('click',()=>abre(p)).addTo(capaLugares);
+ }
+}
+async function resumen(p){
+ if(p.tx)return p;
+ const d=await api(WP,{action:'query',pageids:p.id,prop:'extracts|pageimages|info',exintro:1,explaintext:1,exsentences:5,piprop:'thumbnail',pithumbsize:800,inprop:'url'});
+ const q=d.query.pages[p.id];p.tx=q.extract||'';p.img=q.thumbnail?.source;p.url=q.fullurl;return p;
+}
+const anio=s=>{const m=String(s||'').match(/\b(1[5-9]\d\d|20[0-2]\d)\b/);return m?+m[1]:null};
+async function antiguas(p){
+ if(p.fotos)return p.fotos;
+ const nom=p.t.replace(/\s*\(.*\)\s*/,'').trim();
+ try{
+  const d=await api(CM,{action:'query',generator:'search',gsrsearch:`"${nom}" Buenos Aires`,gsrnamespace:6,gsrlimit:50,prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:800,iiextmetadatafilter:'DateTimeOriginal|Artist|LicenseShortName'});
+  const hoy=new Date().getFullYear();
+  p.fotos=Object.values(d.query?.pages||{}).map(f=>{const i=f.imageinfo?.[0];if(!i)return null;const m=i.extmetadata||{},v=x=>typeof m[x]?.value==='string'?m[x].value.replace(/<[^>]+>/g,'').trim():'';
+   const a=anio(v('DateTimeOriginal'))||anio(f.title);return a&&a<=hoy-40?{a,src:i.thumburl,url:i.descriptionurl,autor:v('Artist'),lic:v('LicenseShortName')}:null}).filter(Boolean).sort((x,y)=>x.a-y.a);
+ }catch(e){p.fotos=[]}
+ return p.fotos;
+}
+
+/* hoja con los estratos */
+let capa='hoy';
+async function abre(p,auto){
+ abierto=p;capa='hoy';
+ $('h-tit').textContent=p.t;$('h-c').innerHTML='<p class="src">Buscando su historia…</p>';$('hoja').classList.add('on');
+ await resumen(p);const f=await antiguas(p);
+ if(abierto===p)hoja();
+ if(auto&&f.length)hallazgo(p,f[0]);
+}
+function hoja(){
+ const p=abierto,f=p.fotos||[],hoy=new Date().getFullYear();
+ const capas=[['hoy','Hoy']];
+ if(f.some(x=>hoy-x.a>=40&&hoy-x.a<100))capas.push(['c50','Hace 40 a 100 años']);
+ if(f.some(x=>hoy-x.a>=100))capas.push(['c100','Hace más de 100 años']);
+ let cuerpo='';
+ if(capa==='hoy'){
+  cuerpo=(p.img?`<img class="foto" src="${esc(p.img)}" alt="">`:'')+`<p class="tx" style="margin-top:12px">${esc(p.tx||'Wikipedia no tiene resumen de este lugar.')}</p>
+  <p class="src">Fuente: <a href="${esc(p.url)}" target="_blank" rel="noopener">Wikipedia, ${esc(p.t)}</a></p>`;
+ }else{
+  const sel=f.filter(x=>capa==='c100'?hoy-x.a>=100:hoy-x.a>=40&&hoy-x.a<100).slice(0,12);
+  cuerpo=sel.map(x=>`<img class="foto" src="${esc(x.src)}" alt="Foto de ${x.a}" loading="lazy"><p class="pie"><span class="tag">${x.a}</span> ${esc(x.autor).slice(0,80)} · ${esc(x.lic)} · <a href="${esc(x.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`).join('');
+ }
+ const sinFotos=capas.length===1?'<p class="src" style="margin-top:14px">Todavía no encontré fotos antiguas de este lugar en Wikimedia Commons.</p>':'';
+ $('h-c').innerHTML=`<div class="seg" role="group" aria-label="Época">${capas.map(([k,t])=>`<button type="button" data-capa="${k}" aria-pressed="${k===capa}">${t}</button>`).join('')}</div>${cuerpo}${sinFotos}
+ <div class="fila"><button class="btn" type="button" id="h-oir">Escuchar</button></div>`;
+}
+$('h-c').addEventListener('click',e=>{
+ const b=e.target.closest('[data-capa]');if(b){capa=b.dataset.capa;hoja();$('h-c').scrollTop=0;return}
+ if(e.target.closest('#h-oir'))cuenta(abierto,true);
+});
+$('h-x').addEventListener('click',()=>{$('hoja').classList.remove('on');abierto=null});
+
+/* voz */
+let voz=null;
+const elige=()=>{const v=speechSynthesis.getVoices();voz=v.find(x=>x.lang==='es-AR')||v.find(x=>x.lang==='es-US')||v.find(x=>x.lang==='es-MX')||v.find(x=>x.lang?.startsWith('es'))||null};
+if('speechSynthesis' in window){elige();speechSynthesis.onvoiceschanged=elige}
+function di(t){
+ if(!g.voz||!('speechSynthesis' in window))return;
+ const u=new SpeechSynthesisUtterance(t);u.lang=voz?.lang||'es-AR';if(voz)u.voice=voz;u.rate=1;speechSynthesis.speak(u);
+}
+async function cuenta(p,ya){
+ await resumen(p);
+ if(!ya&&(speechSynthesis?.speaking))return;
+ speechSynthesis?.cancel();
+ di(`${p.t}. ${p.tx}`);
+ g.oidos[p.id]=1;guarda();pinta();ultimaVoz=Date.now();
+}
+
+/* hallazgos */
+function hallazgo(p,f){
+ if(g.hallazgos.some(h=>h.url===f.url))return;
+ g.hallazgos.unshift({t:p.t,a:f.a,src:f.src,url:f.url,cuando:new Date().toLocaleDateString('es-AR')});guarda();
+ navigator.vibrate?.([80,60,80]);aviso(`Hallazgo: ${p.t} en ${f.a}`);
+}
+
+/* posición */
+function mueve(la,lo,precision){
+ pos=[la,lo];yo.setLatLng(pos).addTo(mapa);
+ const u=g.rastro[g.rastro.length-1];
+ if(!u||dist(u[0],u[1],la,lo)>12){if(u)g.m+=dist(u[0],u[1],la,lo);g.rastro.push([+la.toFixed(5),+lo.toFixed(5)]);if(g.rastro.length>20000)g.rastro.shift();guarda()}
+ if(acompanando)mapa.panTo(pos,{animate:true});
+ niebla();donde(pos);
+ if(!ultimaCarga||dist(ultimaCarga[0],ultimaCarga[1],la,lo)>500)carga(pos);
+ if(precision)chip(precision>60?`El GPS va impreciso (±${Math.round(precision)} m). Espera un poco al aire libre.`:'');
+ if(acompanando)vigila();
+}
+function cercanos(){return [...lugares.values()].map(p=>({p,d:dist(pos[0],pos[1],p.la,p.lo)})).sort((a,b)=>a.d-b.d)}
+function vigila(){
+ if(!pos||Date.now()-ultimaVoz<45000||speechSynthesis?.speaking)return;
+ const c=cercanos().find(x=>x.d<70&&!g.oidos[x.p.id]);
+ if(c){navigator.vibrate?.(120);cuenta(c.p);abre(c.p,true)}
+}
+function chip(t){$('chip').textContent=t;$('chip').classList.toggle('on',!!t)}
+let tAviso;function aviso(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tAviso);tAviso=setTimeout(()=>$('toast').classList.remove('on'),3500)}
+
+async function despierta(){try{cerrojo=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(acompanando&&document.visibilityState==='visible')despierta()});
+
+$('ir').addEventListener('click',()=>{
+ if(acompanando){acompanando=false;navigator.geolocation.clearWatch(reloj);cerrojo?.release?.();speechSynthesis?.cancel();$('ir').textContent='Acompañarme';$('ir').classList.remove('stop');chip('');return}
+ if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance('Vamos.');u.lang='es-AR';if(voz)u.voice=voz;if(g.voz)speechSynthesis.speak(u)}
+ if(g.casa){acompanando=true;$('ir').textContent='Parar';$('ir').classList.add('stop');chip('Modo casa: toca el mapa para moverte.');if(pos)vigila();return}
+ if(!navigator.geolocation){chip('Este navegador no da la ubicación.');return}
+ chip('Buscando tu posición…');
+ reloj=navigator.geolocation.watchPosition(p=>{if(!acompanando){acompanando=true;$('ir').textContent='Parar';$('ir').classList.add('stop');mapa.setView([p.coords.latitude,p.coords.longitude],17)}mueve(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},
+  e=>chip(e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del navegador.':'No consigo la ubicación. Prueba al aire libre.'),{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+ despierta();
+});
+$('cerca').addEventListener('click',()=>{
+ if(!pos){chip(g.casa?'Toca el mapa para decir dónde estás.':'Toca «Acompañarme» para saber dónde estás.');return}
+ const c=cercanos()[0];if(c){abre(c.p,c.d<70);cuenta(c.p,true)}
+});
+mapa.on('click',e=>{if(g.casa)mueve(e.latlng.lat,e.latlng.lng)});
+
+/* pestañas */
+document.querySelector('nav').addEventListener('click',e=>{
+ const b=e.target.closest('[data-v]');if(!b)return;
+ document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+ if(b.dataset.v==='mapa'){mapa.invalidateSize();niebla()}
+ if(b.dataset.v==='pasaporte')pasaporte();
+ if(b.dataset.v==='hallazgos')hallazgos();
+});
+function pasaporte(){
+ const n=Object.keys(g.barrios).length,o=Object.keys(g.oidos).length;
+ const todos=(barrios.length?barrios.map(b=>b.n):Object.keys(g.barrios)).sort((a,b)=>bonito(a).localeCompare(bonito(b),'es'));
+ $('pasaporte').innerHTML=`<h2>Tu pasaporte de Buenos Aires</h2>
+ <div class="nums"><div><b>${n}</b><span>barrios de ${barrios.length||48}</span></div><div><b>${o}</b><span>lugares oídos</span></div><div><b>${(g.m/1000).toLocaleString('es-AR',{maximumFractionDigits:1})}</b><span>km caminados</span></div></div>
+ <div class="sellos">${todos.map(b=>`<div class="sello ${g.barrios[b]?'y':''}" title="${esc(g.barrios[b]||'')}">${esc(bonito(b))}</div>`).join('')}</div>
+ <div class="ajuste" style="margin-top:18px"><label for="a-voz">Voz al caminar</label><input type="checkbox" id="a-voz" ${g.voz?'checked':''}></div>
+ <div class="ajuste"><label for="a-casa">Modo casa: tocar el mapa en vez del GPS, para probar sin salir</label><input type="checkbox" id="a-casa" ${g.casa?'checked':''}></div>
+ <div class="ajuste"><span>Empezar de cero (borra sellos, niebla y hallazgos)</span><button class="btn sec" type="button" id="a-cero" style="box-shadow:none;border:1px solid var(--line)">Borrar</button></div>
+ <p class="cred">Mapa © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Historias: <a href="https://es.wikipedia.org">Wikipedia</a> (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, cada una con su autor y licencia. Límites de los barrios: <a href="https://data.buenosaires.gob.ar/dataset/barrios">Buenos Aires Data</a>. Bosquejo de prueba: los datos se guardan solo en este teléfono.</p>`;
+}
+$('pasaporte').addEventListener('change',e=>{
+ if(e.target.id==='a-voz'){g.voz=e.target.checked;guarda()}
+ if(e.target.id==='a-casa'){g.casa=e.target.checked;guarda();if(acompanando)$('ir').click();aviso(g.casa?'Modo casa: en Paseo, toca el mapa para moverte.':'Modo GPS: toca «Acompañarme».')}
+});
+let confirma=false;
+$('pasaporte').addEventListener('click',e=>{
+ if(e.target.id!=='a-cero')return;
+ if(!confirma){confirma=true;e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{confirma=false;if(e.target.isConnected)e.target.textContent='Borrar'},4000);return}
+ g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:g.casa,voz:g.voz};guarda();confirma=false;pasaporte();pinta();niebla();
+});
+function hallazgos(){
+ $('hallazgos').innerHTML=`<h2>Hallazgos</h2><p style="color:var(--soft);margin:0 0 10px">Cada vez que llegas a un lugar con fotos antiguas, la más vieja es tuya.</p>`+
+ (g.hallazgos.length?g.hallazgos.map(h=>`<div class="hall"><img src="${esc(h.src)}" alt=""><div><b>${esc(h.t)}</b><small>Foto de ${h.a} · encontrada el ${esc(h.cuando)}</small><small><a href="${esc(h.url)}" target="_blank" rel="noopener" style="color:inherit">Ver en Wikimedia Commons</a></small></div></div>`).join(''):`<div class="vacio">Todavía nada. Sal a caminar: Plaza de Mayo, el Cabildo y Caminito tienen fotos de hace más de cien años.</div>`);
+}
+niebla();
+}
+</script>
+</body>
+</html>
