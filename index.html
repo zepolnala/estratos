@@ -128,8 +128,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
 const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'})).then(r=>r.json());
 const CLAVE='estratos-ba-1';
-let g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:false,voz:true,mis:{}};
+let g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:false,voz:true,mis:{},calles:{}};
 try{Object.assign(g,JSON.parse(localStorage.getItem(CLAVE)||'{}'))}catch(e){}
+g.calles=g.calles||{};
 const guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(g))}catch(e){}};
 const dist=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
 
@@ -265,6 +266,7 @@ function mueve(la,lo,precision){
  niebla();donde(pos);
  if(!ultimaCarga||dist(ultimaCarga[0],ultimaCarga[1],la,lo)>500)carga(pos);
  if(precision)chip(precision>60?`El GPS va impreciso (±${Math.round(precision)} m). Espera un poco al aire libre.`:'');
+ calle();
  if(acompanando)vigila();
  misterioCerca();
 }
@@ -278,9 +280,69 @@ async function vigila(){
   for(const x of cercanos().filter(x=>x.d<80&&!g.oidos[x.p.id]&&!x.p.nuevo).slice(0,6)){
    await resumen(x.p);
    if(!historico(x.p)){x.p.nuevo=1;continue}
-   navigator.vibrate?.(120);cuenta(x.p);abre(x.p,true);break;
+   navigator.vibrate?.(120);cuenta(x.p);abre(x.p,true);return;
   }
+  if(Date.now()-ultimaVoz>90000&&calleAct&&!g.calles[calleAct])await cuentaCalle(calleAct);
  }finally{mirando=false}
+}
+/* la capa de las calles: el nombre sale de OpenStreetMap y su historia, de Wikipedia */
+let calleAct=null,ultimaCalle=0,dondeCalle=null;
+async function calle(){
+ if(!pos||Date.now()-ultimaCalle<20000||(dondeCalle&&dist(dondeCalle[0],dondeCalle[1],pos[0],pos[1])<40))return;
+ ultimaCalle=Date.now();dondeCalle=pos.slice();
+ try{
+  const d=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=es&lat=${pos[0]}&lon=${pos[1]}`).then(r=>r.json());
+  const a=d.address||{};calleAct=a.road||a.pedestrian||a.footway||null;
+ }catch(e){}
+}
+const NOPE=/^(anexo|lista|plaza|barrio|estaci[oó]n|club|bas[ií]lica|iglesia|parroquia|santuario|catedral|colegio|escuela|hospital|museo|teatro|estadio|partido|departamento|provincia|localidad)\b/i;
+const PAREN=/\((pol[ií]tic|militar|jurista|escritor|escritora|m[eé]dic|abogad|patriota|sacerdote|poeta|poetisa|marino|aviador|ingenier|cient[ií]fic|m[uú]sic|compositor|pintor|educador|educadora|historiador|periodista|naturalista|explorador|religios|santo|santa|rey|reina|papa|monarca|batalla|combate)/i;
+const vale=p=>!NOPE.test(p.title)&&(!/\(/.test(p.title)||PAREN.test(p.title))&&!/^[^.]*\b(es una|fue una) (estaci[oó]n|localidad|comuna|pedan[ií]a|club|empresa|banda|pel[ií]cula|serie|canci[oó]n|[aá]lbum)\b/i.test(p.extract);
+const sinTilde=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cacheCalles={};
+async function buscaCalle(road){
+ if(road in cacheCalles)return cacheCalles[road];
+ const av=/^avenida\s+/i.test(road),base=road.replace(/^(avenida|calle|pasaje|boulevard|diagonal)\s+/i,'').trim();
+ const tits=av?[`Avenida ${base} (Buenos Aires)`,`Avenida ${base}`]:[`Calle ${base} (Buenos Aires)`,`Calle ${base}`,`Pasaje ${base}`];
+ if(base.split(' ').length>1)tits.push(base);
+ let r=null;
+ try{
+  const d=await api(WP,{action:'query',titles:tits.join('|'),redirects:1,prop:'extracts|pageprops',exintro:1,explaintext:1,exsentences:3,exlimit:20,ppprop:'disambiguation'});
+  const pags=Object.values(d.query?.pages||{}).filter(p=>!p.missing&&p.extract&&!p.pageprops);
+  const va=t=>{const m=[...(d.query?.normalized||[]),...(d.query?.redirects||[])];let x=t;for(const n of m)if(n.from===x)x=n.to;return x};
+  for(const t of tits){
+   const p=pags.find(p=>p.title===va(t));if(!p)continue;
+   const calle=/^(avenida|calle|pasaje)\b/i.test(p.title);
+   if(calle&&/buenos aires|porteñ/i.test(p.title+p.extract)){r=[p.title,'calle',p.extract];break}
+   if(!calle&&vale(p)&&/argentin|buenos aires|rioplatense|r[ií]o de la plata/i.test(p.extract)){r=[p.title,'nombre',p.extract];break}
+  }
+  if(!r){
+   const s=await api(WP,{action:'query',list:'search',srsearch:`intitle:"${base}" argentino`,srlimit:8});
+   const ult=sinTilde(base).split(' ').pop();
+   const cand=(s.query?.search||[]).map(x=>x.title).filter(t=>sinTilde(t).includes(ult)&&!/^(calle|avenida|pasaje)\b/i.test(t)&&(!/\(/.test(t)||PAREN.test(t)));
+   if(cand.length){
+    const e=await api(WP,{action:'query',titles:cand.slice(0,5).join('|'),redirects:1,prop:'extracts|pageprops',exintro:1,explaintext:1,exsentences:3,exlimit:20,ppprop:'disambiguation'});
+    for(const p of Object.values(e.query?.pages||{})){
+     if(p.missing||p.pageprops||!p.extract||!vale(p))continue;
+     if(/argentin|buenos aires|rioplatense|r[ií]o de la plata/i.test(p.extract)){r=[p.title,'quizas',p.extract];break}
+    }
+   }
+  }
+ }catch(e){}
+ return cacheCalles[road]=r;
+}
+async function cuentaCalle(road,forzar){
+ const r=await buscaCalle(road);
+ g.calles[road]=r?1:0;guarda();
+ if(!r){if(forzar)aviso(`Vas por ${road}: todavía no sé de dónde viene su nombre.`);return}
+ const [t,k,ex]=r;
+ const quien=t.replace(/\s*\(.*\)\s*/,'');
+ const intro=k==='calle'?`Vas por ${road}.`:k==='quizas'?`Vas por ${road}, que probablemente recuerda a ${quien}.`:`Vas por ${road}, que lleva el nombre de ${quien}.`;
+ speechSynthesis?.cancel();di(`${intro} ${ex}`);ultimaVoz=Date.now();
+ navigator.vibrate?.(60);
+ abierto=null;$('h-tit').textContent=road;
+ $('h-c').innerHTML=`<p class="tag" style="margin:4px 0 10px">La calle</p><p class="tx"><b>${esc(intro)}</b></p><p class="tx">${esc(ex)}</p><p class="src">Fuente: <a href="https://es.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia, ${esc(t)}</a>. El nombre de la calle, de OpenStreetMap.</p>`;
+ $('hoja').classList.add('on');
 }
 function chip(t){$('chip').textContent=t;$('chip').classList.toggle('on',!!t)}
 let tAviso;function aviso(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tAviso);tAviso=setTimeout(()=>$('toast').classList.remove('on'),3500)}
@@ -300,7 +362,8 @@ $('ir').addEventListener('click',()=>{
 });
 $('cerca').addEventListener('click',()=>{
  if(!pos){chip(g.casa?'Toca el mapa para decir dónde estás.':'Toca «Acompañarme» para saber dónde estás.');return}
- const cs=cercanos().slice(0,8);Promise.all(cs.map(x=>resumen(x.p))).then(()=>{const c=cs.find(x=>historico(x.p))||cs[0];if(c){abre(c.p,c.d<80);cuenta(c.p,true)}})
+ const cs=cercanos().slice(0,8);
+ if(!cs.length||cs[0].d>150){if(calleAct)cuentaCalle(calleAct,true);else aviso('No hay nada cerca todavía.');return}Promise.all(cs.map(x=>resumen(x.p))).then(()=>{const c=cs.find(x=>historico(x.p))||cs[0];if(c){abre(c.p,c.d<80);cuenta(c.p,true)}})
 });
 mapa.on('click',e=>{if(g.casa)mueve(e.latlng.lat,e.latlng.lng)});
 
@@ -320,6 +383,7 @@ function pasaporte(){
  const todos=(barrios.length?barrios.map(b=>b.n):Object.keys(g.barrios)).sort((a,b)=>bonito(a).localeCompare(bonito(b),'es'));
  $('pasaporte').innerHTML=`<h2>Tu pasaporte de Buenos Aires</h2>
  <div class="nums"><div><b>${n}</b><span>barrios de ${barrios.length||48}</span></div><div><b>${o}</b><span>lugares oídos</span></div><div><b>${(g.m/1000).toLocaleString('es-AR',{maximumFractionDigits:1})}</b><span>km caminados</span></div></div>
+ <p style="color:var(--soft);margin:-6px 0 14px;text-align:center">${(c=>c===1?'1 calle contada':c+' calles contadas')(Object.values(g.calles).filter(Boolean).length)}</p>
  <div class="sellos">${todos.map(b=>`<div class="sello ${g.barrios[b]?'y':''}" title="${esc(g.barrios[b]||'')}">${esc(bonito(b))}</div>`).join('')}</div>
  <div class="ajuste" style="margin-top:18px"><label for="a-voz">Voz al caminar</label><input type="checkbox" id="a-voz" ${g.voz?'checked':''}></div>
  <div class="ajuste"><label for="a-casa">Modo casa: tocar el mapa en vez del GPS, para probar sin salir</label><input type="checkbox" id="a-casa" ${g.casa?'checked':''}></div>
@@ -334,7 +398,7 @@ let confirma=false;
 $('pasaporte').addEventListener('click',e=>{
  if(e.target.id!=='a-cero')return;
  if(!confirma){confirma=true;e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{confirma=false;if(e.target.isConnected)e.target.textContent='Borrar'},4000);return}
- g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:g.casa,voz:g.voz,mis:{}};guarda();confirma=false;pasaporte();pinta();niebla();
+ g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:g.casa,voz:g.voz,mis:{},calles:{}};guarda();confirma=false;pasaporte();pinta();niebla();
 });
 function hallazgos(){
  $('hallazgos').innerHTML=`<h2>Hallazgos</h2><p style="color:var(--soft);margin:0 0 10px">Cada vez que llegas a un lugar con fotos antiguas, la más vieja es tuya.</p>`+
