@@ -39,12 +39,12 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .chip{position:absolute;z-index:500;top:10px;left:12px;right:12px;background:#22160fe6;color:#fff;border-radius:14px;padding:8px 12px;font-size:14px;display:none}
 .chip.on{display:block}
 /* hoja del lugar */
-#hoja{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px #0004;max-height:82%;display:none;flex-direction:column}
+#hoja{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:20;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px #0004;max-height:calc(100% - 140px);display:none;flex-direction:column}
 #hoja.on{display:flex}
 .asa{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;gap:10px}
 .asa h2{font-size:28px}
 .x{border:0;background:#f3e7dd;border-radius:50%;width:44px;height:44px;flex:none;cursor:pointer;font-size:20px}
-.hc{overflow-y:auto;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+.hc{overflow-y:auto;padding:0 16px 20px}
 .seg{display:flex;gap:4px;background:#f3e7dd;border-radius:14px;padding:4px;margin:6px 0 12px;overflow-x:auto}
 .seg button{flex:1 0 auto;border:0;border-radius:10px;background:none;font-weight:600;font-size:13px;color:var(--soft);min-height:44px;padding:0 10px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:var(--clay);box-shadow:0 1px 3px #0002}
@@ -309,6 +309,7 @@ document.querySelector('nav').addEventListener('click',e=>{
  const b=e.target.closest('[data-v]');if(!b)return;
  document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x===b));
  document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+ if(b.dataset.v!=='mapa'){$('hoja').classList.remove('on');abierto=null}
  if(b.dataset.v==='mapa'){mapa.invalidateSize();niebla()}
  if(b.dataset.v==='pasaporte')pasaporte();
  if(b.dataset.v==='hallazgos')hallazgos();
@@ -370,7 +371,7 @@ const MIS=[
 const misIdx=()=>MIS.findIndex(x=>!g.mis[x.id]);
 function misterioCerca(){
  if(!pos)return;const i=misIdx();if(i<0)return;const x=MIS[i];
- if(dist(pos[0],pos[1],x.la,x.lo)<=60){
+ if(dist(pos[0],pos[1],x.la,x.lo)<=75){
   g.mis[x.id]=new Date().toLocaleDateString('es-AR');guarda();navigator.vibrate?.([100,60,100,60,200]);
   aviso(`Misterio: encontraste ${x.n}`);speechSynthesis?.cancel();di(`${x.n}. ${x.hecho} ${x.relato}`+(i===MIS.length-1?' Resolviste el misterio de San Telmo.':` Siguiente pista: ${MIS[i+1].pista}`));
  }
