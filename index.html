@@ -254,10 +254,18 @@ function mueve(la,lo,precision){
  if(acompanando)vigila();
 }
 function cercanos(){return [...lugares.values()].map(p=>({p,d:dist(pos[0],pos[1],p.la,p.lo)})).sort((a,b)=>a.d-b.d)}
-function vigila(){
- if(!pos||Date.now()-ultimaVoz<45000||speechSynthesis?.speaking)return;
- const c=cercanos().find(x=>x.d<70&&!g.oidos[x.p.id]);
- if(c){navigator.vibrate?.(120);cuenta(c.p);abre(c.p,true)}
+const historico=p=>{const h=new Date().getFullYear();return (p.tx.match(/\b1[5-9]\d\d\b/g)||[]).some(y=>h-+y>=50)};
+let mirando=false;
+async function vigila(){
+ if(!pos||mirando||Date.now()-ultimaVoz<45000||speechSynthesis?.speaking)return;
+ mirando=true;
+ try{
+  for(const x of cercanos().filter(x=>x.d<80&&!g.oidos[x.p.id]&&!x.p.nuevo).slice(0,6)){
+   await resumen(x.p);
+   if(!historico(x.p)){x.p.nuevo=1;continue}
+   navigator.vibrate?.(120);cuenta(x.p);abre(x.p,true);break;
+  }
+ }finally{mirando=false}
 }
 function chip(t){$('chip').textContent=t;$('chip').classList.toggle('on',!!t)}
 let tAviso;function aviso(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tAviso);tAviso=setTimeout(()=>$('toast').classList.remove('on'),3500)}
@@ -277,7 +285,7 @@ $('ir').addEventListener('click',()=>{
 });
 $('cerca').addEventListener('click',()=>{
  if(!pos){chip(g.casa?'Toca el mapa para decir dónde estás.':'Toca «Acompañarme» para saber dónde estás.');return}
- const c=cercanos()[0];if(c){abre(c.p,c.d<70);cuenta(c.p,true)}
+ const cs=cercanos().slice(0,8);Promise.all(cs.map(x=>resumen(x.p))).then(()=>{const c=cs.find(x=>historico(x.p))||cs[0];if(c){abre(c.p,c.d<80);cuenta(c.p,true)}})
 });
 mapa.on('click',e=>{if(g.casa)mueve(e.latlng.lat,e.latlng.lng)});
 
