@@ -26,7 +26,7 @@ main{flex:1;position:relative}
 #mapa{position:absolute;inset:0}
 #niebla{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:400}
 .leaflet-control-attribution{font-size:10px}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{border:0;background:none;color:var(--soft);font-weight:600;font-size:12px;min-height:56px;cursor:pointer;display:grid;justify-items:center;gap:2px;padding-top:8px}
 nav button svg{width:22px;height:22px}
 nav button[aria-selected=true]{color:var(--ink)}
@@ -69,8 +69,38 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .hall img{width:96px;height:96px;object-fit:cover;border-radius:12px}
 .hall small{display:block;color:var(--soft);font-size:13px}
 .vacio{color:var(--soft);background:#f7efe8;border-radius:16px;padding:16px}
-.toast{position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));z-index:30;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-size:15px;transform:translateY(-200%);transition:transform .3s}
-.toast.on{transform:none}
+.toast{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:30;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-size:15px;opacity:0;visibility:hidden;transform:translateY(-12px);transition:transform .3s,opacity .3s,visibility .3s}
+.toast.on{transform:none;opacity:1;visibility:visible}
+/* inicio */
+#v-inicio{background:var(--paper)}
+.ini{padding:22px 18px 28px;max-width:560px;margin:0 auto}
+.ini h2{font-size:38px;margin:0 0 8px;text-wrap:balance}
+.ini h3{font-size:25px;margin:26px 0 10px}
+.ini p{margin:0 0 14px;color:var(--soft)}
+.ini .btn{width:100%;box-shadow:none;margin-top:8px;display:block;text-align:center;text-decoration:none}
+.ini .btn.sec{border:1px solid var(--line)}
+.sitio{background:var(--clay);color:#fff;border-radius:22px;padding:18px 18px 20px;margin-bottom:8px}
+.sitio small{display:block;font-size:14px;color:#fbe6d8}
+.sitio h2{font-size:36px;margin:2px 0 8px}
+.sitio p{color:#fff;margin:0}
+.ops{display:grid;gap:10px}
+.op{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px 16px;min-height:68px;cursor:pointer;color:var(--ink)}
+.op b{display:block;font-size:17px}
+.op span{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+.op>div{flex:1}
+.op::after{content:"";width:9px;height:9px;border:solid var(--clay);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
+.elige{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.elige button{border:1.5px solid var(--line);background:#fff;border-radius:14px;min-height:50px;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;padding:6px 8px}
+.elige button[aria-pressed=true]{border-color:var(--teal);background:#effaf8;color:#0a615c}
+.volver{border:0;background:none;color:var(--clay);font-weight:700;padding:0;min-height:44px;cursor:pointer}
+#busca{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;margin-bottom:12px}
+.pasos{list-style:none;margin:0;padding:0}
+.pasos li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.pasos i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--clay);color:#fff;display:grid;place-items:center;font-weight:700}
+.pasos .ya i{background:var(--teal)}
+.pasos b{display:block;font-size:17px;line-height:1.25}
+.pasos span{font-size:14px;color:var(--soft)}
+.pasos button{border:0;background:none;text-align:left;padding:0;color:inherit;cursor:pointer;min-height:44px}
 .ajuste{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
 .ajuste input{width:24px;height:24px;accent-color:var(--teal)}
 .par{border-top:1px solid var(--line);padding:14px 0}
@@ -92,15 +122,16 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 </head>
 <body>
 <div id="app">
- <header><h1>Estratos</h1><div id="barrio"><b>Buenos Aires</b>busco dónde estás</div></header>
+ <header><h1>Estratos</h1><div id="barrio"><b>Buenos Aires</b>48 barrios</div></header>
  <main>
-  <section class="vista on" id="v-mapa">
+  <section class="vista on" id="v-inicio"><div class="ini" id="inicio"></div></section>
+  <section class="vista" id="v-mapa">
    <div id="mapa"></div>
    <canvas id="niebla"></canvas>
    <div class="chip" id="chip"></div>
    <div class="fab">
-    <button class="btn" id="ir" type="button">Acompañarme</button>
-    <button class="btn sec" id="cerca" type="button">Lo más cerca</button>
+    <button class="btn" id="ir" type="button">Empezar a caminar</button>
+    <button class="btn sec" id="cerca" type="button">¿Qué es esto?</button>
    </div>
   </section>
   <section class="vista" id="v-pasaporte"><div class="pag" id="pasaporte"></div></section>
@@ -108,7 +139,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
   <section class="vista" id="v-hallazgos"><div class="pag" id="hallazgos"></div></section>
  </main>
  <nav role="tablist">
-  <button role="tab" type="button" data-v="mapa" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Paseo</button>
+  <button role="tab" type="button" data-v="inicio" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M9.5 20.5V14h5v6.5"/></svg>Inicio</button>
+  <button role="tab" type="button" data-v="mapa" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa</button>
   <button role="tab" type="button" data-v="pasaporte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16.5h7"/></svg>Pasaporte</button>
   <button role="tab" type="button" data-v="hallazgos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Hallazgos</button>
   <button role="tab" type="button" data-v="misterio" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/><path d="M10.5 8v3M10.5 13.2v.1"/></svg>Misterio</button>
@@ -128,7 +160,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
 const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'})).then(r=>r.json());
 const CLAVE='estratos-ba-1';
-let g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:false,voz:true,mis:{},calles:{}};
+let g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:false,voz:true,mis:{},calles:{},plan:null,ubi:false};
 try{Object.assign(g,JSON.parse(localStorage.getItem(CLAVE)||'{}'))}catch(e){}
 g.calles=g.calles||{};
 const guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(g))}catch(e){}};
@@ -147,29 +179,31 @@ const cv=$('niebla'),cx=cv.getContext('2d');
 function niebla(){
  const w=cv.clientWidth,h=cv.clientHeight,k=devicePixelRatio||1;
  if(cv.width!==w*k||cv.height!==h*k){cv.width=w*k;cv.height=h*k}
- cx.setTransform(k,0,0,k,0,0);cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);
- cx.fillStyle='rgba(78,64,58,.62)';cx.fillRect(0,0,w,h);
+ cx.setTransform(k,0,0,k,0,0);cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);if(!g.rastro.length)return;
+ cx.fillStyle='rgba(78,64,58,.42)';cx.fillRect(0,0,w,h);
  cx.globalCompositeOperation='destination-out';
  const z=mapa.getZoom(),mpp=156543.03*Math.cos(mapa.getCenter().lat*Math.PI/180)/2**z,rad=Math.max(6,60/mpp);
  const b=mapa.getBounds().pad(.2);
  cx.fillStyle='#000';
  for(const [la,lo] of g.rastro){if(!b.contains([la,lo]))continue;const p=mapa.latLngToContainerPoint([la,lo]);cx.beginPath();cx.arc(p.x,p.y,rad,0,7);cx.fill()}
 }
-mapa.on('move zoom resize',niebla);addEventListener('resize',()=>{mapa.invalidateSize();niebla()});
+mapa.on('move zoom resize',niebla);
+let tMapa;mapa.on('moveend',()=>{clearTimeout(tMapa);tMapa=setTimeout(()=>{const c=mapa.getCenter();if(mapa.getZoom()>=14&&$('v-mapa').classList.contains('on')&&(!ultimaCarga||dist(ultimaCarga[0],ultimaCarga[1],c.lat,c.lng)>700))carga([c.lat,c.lng])},600)});addEventListener('resize',()=>{mapa.invalidateSize();niebla()});
 
 /* barrios */
 let barrios=[];
-fetch('barrios.json').then(r=>r.json()).then(d=>{barrios=d;if(pos)donde(pos)});
+fetch('barrios.json').then(r=>r.json()).then(d=>{barrios=d;if(pos)donde(pos);inicio()});
 const dentro=(x,y,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
 const bonito=n=>({'Agronomia':'Agronomía','Constitucion':'Constitución','Nuñez':'Núñez','San Cristobal':'San Cristóbal','San Nicolas':'San Nicolás','Velez Sarsfield':'Vélez Sarsfield','Villa Del Parque':'Villa del Parque','Villa Gral. Mitre':'Villa General Mitre','Villa Ortuzar':'Villa Ortúzar','Villa Pueyrredon':'Villa Pueyrredón'}[n]||n);
+const barrioEn=(la,lo)=>barrios.find(b=>b.g.some(p=>dentro(lo,la,p[0])&&!p.slice(1).some(h=>dentro(lo,la,h))));
 function donde([la,lo]){
- const b=barrios.find(b=>b.g.some(p=>dentro(lo,la,p[0])&&!p.slice(1).some(h=>dentro(lo,la,h))));
- $('barrio').innerHTML=b?`<b>${esc(bonito(b.n))}</b>Comuna ${esc(b.c)}`:'<b>Fuera de la Ciudad</b>los barrios son de CABA';
+ const b=barrioEn(la,lo);
+ $('barrio').innerHTML=b?`<b>${esc(bonito(b.n))}</b>Comuna ${esc(b.c)}`:'<b>Fuera de la zona</b>por ahora, solo Buenos Aires';
  if(b&&!g.barrios[b.n]){g.barrios[b.n]=new Date().toLocaleDateString('es-AR');guarda();aviso(`Sello nuevo en el pasaporte: ${bonito(b.n)}`);if(acompanando)di(`Entraste en ${bonito(b.n)}.`)}
 }
 
 /* la voz de guía: textos escritos para Estratos y, si no hay, el de Wikipedia limpio */
-let GUIA={};fetch('guia.json').then(r=>r.json()).then(d=>GUIA=d).catch(()=>{});
+let GUIA={};fetch('guia.json').then(r=>r.json()).then(d=>{GUIA=d;inicio()}).catch(()=>{});
 const guia=p=>GUIA[p.id]||GUIA[p.t]||null;
 const nombre=t=>String(t||'').replace(/\s*\(.*?\)\s*/g,' ').trim();
 function limpia(tx){
@@ -285,7 +319,7 @@ function mueve(la,lo,precision){
  if(precision)chip(precision>60?`El GPS va impreciso (±${Math.round(precision)} m). Espera un poco al aire libre.`:'');
  calle();
  if(acompanando)vigila();
- misterioCerca();
+ misterioCerca();sigue();
 }
 function cercanos(){return [...lugares.values()].map(p=>({p,d:dist(pos[0],pos[1],p.la,p.lo)})).sort((a,b)=>a.d-b.d)}
 const historico=p=>{if(guia(p))return true;const h=new Date().getFullYear();return (p.tx.match(/\b1[5-9]\d\d\b/g)||[]).some(y=>h-+y>=50)};
@@ -368,32 +402,37 @@ async function despierta(){try{cerrojo=await navigator.wakeLock?.request('screen
 document.addEventListener('visibilitychange',()=>{if(acompanando&&document.visibilityState==='visible')despierta()});
 
 $('ir').addEventListener('click',()=>{
- if(acompanando){acompanando=false;navigator.geolocation.clearWatch(reloj);cerrojo?.release?.();speechSynthesis?.cancel();$('ir').textContent='Acompañarme';$('ir').classList.remove('stop');chip('');return}
+ if(acompanando){acompanando=false;navigator.geolocation.clearWatch(reloj);cerrojo?.release?.();speechSynthesis?.cancel();$('ir').textContent='Empezar a caminar';$('ir').classList.remove('stop');chip('');return}
  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance('Vamos.');u.lang='es-AR';if(voz)u.voice=voz;if(g.voz)speechSynthesis.speak(u)}
  if(g.casa){acompanando=true;$('ir').textContent='Parar';$('ir').classList.add('stop');chip('Modo casa: toca el mapa para moverte.');if(pos)vigila();return}
  if(!navigator.geolocation){chip('Este navegador no da la ubicación.');return}
  chip('Buscando tu posición…');
- reloj=navigator.geolocation.watchPosition(p=>{if(!acompanando){acompanando=true;$('ir').textContent='Parar';$('ir').classList.add('stop');mapa.setView([p.coords.latitude,p.coords.longitude],17)}mueve(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},
-  e=>chip(e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del navegador.':'No consigo la ubicación. Prueba al aire libre.'),{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+ reloj=navigator.geolocation.watchPosition(p=>{
+  gps={la:p.coords.latitude,lo:p.coords.longitude};
+  if(barrios.length&&!barrioEn(gps.la,gps.lo)){const l=lejos();if(l.m>3000){navigator.geolocation.clearWatch(reloj);acompanando=false;$('ir').textContent='Empezar a caminar';$('ir').classList.remove('stop');donde([gps.la,gps.lo]);chip(`Estás a ${km(l.m)} de Buenos Aires. Cuando llegues, toca «Empezar a caminar» y te voy contando.`);return}}
+  if(!acompanando){acompanando=true;$('ir').textContent='Parar';$('ir').classList.add('stop');mapa.setView([p.coords.latitude,p.coords.longitude],17)}g.ubi=true;gps={la:p.coords.latitude,lo:p.coords.longitude};mueve(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},
+  e=>chip(e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del teléfono.':'No consigo la ubicación. Prueba al aire libre.'),{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
  despierta();
 });
 $('cerca').addEventListener('click',()=>{
- if(!pos){chip(g.casa?'Toca el mapa para decir dónde estás.':'Toca «Acompañarme» para saber dónde estás.');return}
+ if(!pos){chip(g.casa?'Toca el mapa para decir dónde estás.':'Toca «Empezar a caminar» y te digo qué tienes delante.');return}
  const cs=cercanos().slice(0,8);
  if(!cs.length||cs[0].d>150){if(calleAct)cuentaCalle(calleAct,true);else aviso('No hay nada cerca todavía.');return}Promise.all(cs.map(x=>resumen(x.p))).then(()=>{const c=cs.find(x=>historico(x.p))||cs[0];if(c){abre(c.p,c.d<80);cuenta(c.p,true)}})
 });
 mapa.on('click',e=>{if(g.casa)mueve(e.latlng.lat,e.latlng.lng)});
 
 /* pestañas */
+function ve(v){
+ document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
+ document.querySelectorAll('.vista').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ $('hoja').classList.remove('on');abierto=null;
+ if(v==='mapa'){mapa.invalidateSize();niebla();mapa.fire('moveend')}
+ ({inicio,pasaporte,hallazgos,misterio})[v]?.();
+}
 document.querySelector('nav').addEventListener('click',e=>{
  const b=e.target.closest('[data-v]');if(!b)return;
- document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x===b));
- document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
- if(b.dataset.v!=='mapa'){$('hoja').classList.remove('on');abierto=null}
- if(b.dataset.v==='mapa'){mapa.invalidateSize();niebla()}
- if(b.dataset.v==='pasaporte')pasaporte();
- if(b.dataset.v==='hallazgos')hallazgos();
- if(b.dataset.v==='misterio')misterio();
+ if(b.dataset.v==='inicio')paso='casa';
+ ve(b.dataset.v);
 });
 function pasaporte(){
  const n=Object.keys(g.barrios).length,o=Object.keys(g.oidos).length;
@@ -409,13 +448,13 @@ function pasaporte(){
 }
 $('pasaporte').addEventListener('change',e=>{
  if(e.target.id==='a-voz'){g.voz=e.target.checked;guarda()}
- if(e.target.id==='a-casa'){g.casa=e.target.checked;guarda();if(acompanando)$('ir').click();aviso(g.casa?'Modo casa: en Paseo, toca el mapa para moverte.':'Modo GPS: toca «Acompañarme».')}
+ if(e.target.id==='a-casa'){g.casa=e.target.checked;guarda();if(acompanando)$('ir').click();aviso(g.casa?'Modo casa: en Mapa, toca el mapa para moverte.':'Modo GPS: toca «Empezar a caminar» en Mapa.')}
 });
 let confirma=false;
 $('pasaporte').addEventListener('click',e=>{
  if(e.target.id!=='a-cero')return;
  if(!confirma){confirma=true;e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{confirma=false;if(e.target.isConnected)e.target.textContent='Borrar'},4000);return}
- g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:g.casa,voz:g.voz,mis:{},calles:{}};guarda();confirma=false;pasaporte();pinta();niebla();
+ g={rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,casa:g.casa,voz:g.voz,mis:{},calles:{},plan:null,ubi:g.ubi};guarda();pintaPlan();confirma=false;pasaporte();pinta();niebla();
 });
 function hallazgos(){
  $('hallazgos').innerHTML=`<h2>Hallazgos</h2><p style="color:var(--soft);margin:0 0 10px">Cada vez que llegas a un lugar con fotos antiguas, la más vieja es tuya.</p>`+
@@ -466,7 +505,7 @@ function misterio(){
   if(pos){const d=dist(pos[0],pos[1],x.la,x.lo),t=Math.max(4,Math.min(100,100-d/15));
    const pal=d<100?'Quemas':d<300?'Caliente':d<700?'Tibio':d<1500?'Frío':'Helado';
    calor=`<div class="calor"><span>${pal}</span><span>${d<1000?Math.round(d)+' m':(d/1000).toLocaleString('es-AR',{maximumFractionDigits:1})+' km'}</span></div><div class="termo"><span style="width:${t}%"></span></div>`;
-  }else calor='<div class="calor"><span>Toca «Acompañarme» en Paseo para saber si vas caliente.</span></div>';
+  }else calor='<div class="calor"><span>Toca «Empezar a caminar» en Mapa para saber si vas caliente.</span></div>';
  }
  $('misterio').innerHTML=`<h2>El arroyo que nadie ve</h2>
  <p style="color:var(--soft);margin:0 0 6px">El misterio de San Telmo · ${hechos} de ${MIS.length} lugares. El relato de Clara es inventado; los lugares y los hechos son reales, con su fuente.</p>
@@ -479,6 +518,145 @@ $('misterio').addEventListener('click',e=>{
  const o=e.target.closest('[data-oir]');if(o){const x=MIS[+o.dataset.oir];speechSynthesis?.cancel();di(`${x.n}. ${x.hecho} ${x.relato}`);return}
  if(e.target.id==='mis-cero'){g.mis={};guarda();misterio()}
 });
+/* inicio: dónde estás, qué quieres recorrer y cuándo. El mapa viene después */
+let PAR=[],BID={},gps=null,sinGps='',paso=g.ubi||g.plan?'casa':'hola',borr={};
+fetch('paradas.json').then(r=>r.json()).then(d=>{BID=d.barrios;PAR=d.paradas.map(([id,t,la,lo,b,f,s])=>({id,t,la,lo,b,f,s}));inicio();pintaPlan()}).catch(()=>{});
+const km=d=>d<1000?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).toLocaleString('es-AR',{maximumFractionDigits:d<10000?1:0})} km`;
+const cuentaBarrio=n=>GUIA[BID[n]]?.t||'';
+const frase=(t,n)=>t.split(/(?<=[.!?])\s+/).slice(0,n).join(' ');
+function lejos(){ // el barrio más cercano cuando estás fuera
+ let m=1e12,n='';for(const b of barrios)for(const p of b.g)for(const [lo,la] of p[0]){const d=dist(gps.la,gps.lo,la,lo);if(d<m){m=d;n=b.n}}
+ return {m,n};
+}
+function ubica(){
+ paso='casa';sinGps='';borr={};
+ if(!navigator.geolocation){sinGps='Este navegador no da la ubicación.';inicio();return}
+ buscando=true;inicio();
+ navigator.geolocation.getCurrentPosition(p=>{
+  buscando=false;gps={la:p.coords.latitude,lo:p.coords.longitude};g.ubi=true;guarda();
+  if(barrioEn(gps.la,gps.lo)){mapa.setView([gps.la,gps.lo],16);mueve(gps.la,gps.lo,p.coords.accuracy)}else if(barrios.length)donde([gps.la,gps.lo]);
+  inicio();
+ },e=>{buscando=false;if(e.code===1)g.ubi=false;sinGps=e.code===1?'No tengo permiso para ver tu ubicación. Puedes activarlo en los ajustes del teléfono, o elegir tú el barrio.':'No consigo saber dónde estás. Prueba al aire libre, o elige tú el barrio.';inicio()},{enableHighAccuracy:true,maximumAge:60000,timeout:15000});
+}
+let buscando=false;
+const op=(k,t,x)=>`<button class="op" type="button" data-i="${k}"><div><b>${t}</b><span>${x}</span></div></button>`;
+const CUANDO=[['ahora','Ahora'],['hoy','Hoy, más tarde'],['manana','Mañana'],['finde','El fin de semana']];
+const dia=x=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+x);return d};
+const fechaDe=k=>k==='manana'?dia(1):k==='finde'?dia((6-new Date().getDay()+7)%7):dia(0);
+function dicho(iso){
+ const n=Math.round((new Date(iso)-dia(0))/864e5);
+ return n<0?'pendiente':n===0?'hoy':n===1?'mañana':'el '+new Date(iso).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+}
+function inicio(){
+ const c=$('inicio');if(!c||document.activeElement?.id==='busca')return;
+ const b=gps&&barrioEn(gps.la,gps.lo);let h='';
+ if(paso==='hola'){
+  h=`<h2>La ciudad te cuenta su historia mientras caminas</h2>
+  <p>Estratos te dice qué pasó en cada lugar de Buenos Aires, en voz alta y con fotos de antes. Tú solo caminas.</p>
+  <p>Para empezar, necesito saber dónde estás.</p>
+  <button class="btn" type="button" data-i="ubica">Usar mi ubicación</button>
+  <button class="btn sec" type="button" data-i="barrios">Prefiero elegir un barrio</button>`;
+ }else if(paso==='casa'){
+  if(buscando||(gps&&!barrios.length))h='<div class="sitio"><small>Un momento</small><h2>Buscando dónde estás…</h2></div>';
+  else if(b)h=`<div class="sitio"><small>Estás en</small><h2>${esc(bonito(b.n))}</h2><p>${esc(frase(cuentaBarrio(b.n),2))}</p></div>`;
+  else if(gps){const l=lejos();h=`<div class="sitio"><small>Ahora mismo</small><h2>Estás fuera de Buenos Aires</h2><p>El barrio más cercano es ${esc(bonito(l.n))}, a unos ${km(l.m)}. Desde aquí puedes preparar tu paseo y escucharlo antes de ir.</p></div>`}
+  else h=`<div class="sitio"><small>Buenos Aires</small><h2>No sé dónde estás</h2><p>${esc(sinGps||'Dímelo y te propongo algo cerca, o elige tú el barrio.')}</p></div><button class="btn sec" type="button" data-i="ubica">Usar mi ubicación</button>`;
+  if(g.plan){const p=g.plan,q=p.ids.filter(i=>!p.ya[i]).length;h+=`<h3>Tu paseo</h3><div class="ops">${op('plan',esc(p.t),q?`${dicho(p.cuando)[0].toUpperCase()+dicho(p.cuando).slice(1)} · ${p.ids.length} paradas${q<p.ids.length?`, te quedan ${q}`:''}`:'Terminado. Míralo otra vez')}</div>`}
+  h+=`<h3>${b?'¿Qué te apetece?':'¿Qué quieres recorrer?'}</h3><div class="ops">
+  ${b?op('cerca','Lo que tengo cerca','Un paseo que empieza donde estás'):''}
+  ${op('barrios','Elegir un barrio',`Los 48, cada uno con su historia`)}
+  ${op('sorpresa','Sorpréndeme','Un barrio que todavía no conoces')}
+  ${op('misterio','Resolver un misterio','San Telmo, 1871. Cinco lugares y una carta')}
+  ${op('mapa','Ver el mapa','Mirar por tu cuenta')}</div>`;
+ }else if(paso==='barrios'){
+  h=`<button class="volver" type="button" data-i="casa">Volver</button><h2>Elige un barrio</h2>
+  <input id="busca" type="search" placeholder="Buscar" aria-label="Buscar un barrio" autocomplete="off"><div id="lista">${listaBarrios('')}</div>`;
+ }else if(paso==='cuando'){
+  const n=borr.b,t=n?cuentaBarrio(n):'';
+  h=`<button class="volver" type="button" data-i="${n?'barrios':'casa'}">Volver</button><h2>${n?esc(bonito(n)):'Cerca de ti'}</h2>${t?`<p>${esc(t)}</p>`:'<p>Un paseo que empieza donde estás ahora.</p>'}
+  ${borr.sorpresa?'<button class="btn sec" type="button" data-i="sorpresa">Otro barrio</button>':''}
+  <h3>¿Cuándo vas?</h3><div class="elige">${CUANDO.map(([k,x])=>`<button type="button" data-cuando="${k}" aria-pressed="${borr.cuando===k}">${x}</button>`).join('')}</div>
+  <h3>¿Cuánto tiempo tienes?</h3><div class="elige">${[[30,'Media hora'],[60,'Una hora'],[120,'Dos horas'],[180,'Tres horas']].map(([k,x])=>`<button type="button" data-min="${k}" aria-pressed="${borr.min===k}">${x}</button>`).join('')}</div>
+  <button class="btn" type="button" data-i="armar" style="margin-top:22px">Preparar mi paseo</button>`;
+ }else if(paso==='plan'&&g.plan){
+  const p=g.plan,ps=p.ids.map(i=>PAR.find(x=>x.id===i)).filter(Boolean),d=gps&&ps[0]?dist(gps.la,gps.lo,ps[0].la,ps[0].lo):null,cerca=d!==null&&d<2500;
+  const ir=ps[0]?`https://www.google.com/maps/dir/?api=1&destination=${ps[0].la},${ps[0].lo}`:'';
+  h=`<button class="volver" type="button" data-i="casa">Inicio</button><h2>${esc(p.t)}</h2>
+  <p>${dicho(p.cuando)[0].toUpperCase()+dicho(p.cuando).slice(1)} · ${ps.length} paradas · ${km(p.m)} a pie · unos ${p.min} minutos</p>
+  ${p.b&&ps.filter(x=>x.b===p.b).length<2?`<p>De ${esc(bonito(p.b))} todavía tengo pocos lugares, así que el paseo sigue por los barrios vecinos.</p>`:''}
+  ${d!==null&&!cerca?`<p>La primera parada está a ${km(d)} de ti. Cuando llegues, abre Estratos y toca «Empezar a caminar».</p>`:''}
+  ${cerca||g.casa||d===null?'<button class="btn" type="button" data-i="empezar">Empezar a caminar</button>':`<a class="btn" href="${ir}" target="_blank" rel="noopener">Cómo llegar</a>`}
+  <button class="btn sec" type="button" data-i="vermapa">Ver el recorrido en el mapa</button>
+  <h3>Tus paradas</h3><p>Toca una para leerla o escucharla ya.</p>
+  <ol class="pasos">${ps.map((x,k)=>`<li class="${p.ya[x.id]?'ya':''}" data-par="${x.id}"><i>${k+1}</i><button type="button"><b>${esc(x.t)}</b><span>${k?`A ${km(dist(ps[k-1].la,ps[k-1].lo,x.la,x.lo)*1.3)} de la anterior`:'Aquí empieza'}${p.b&&x.b!==p.b?` · ${esc(bonito(x.b))}`:''}</span></button></li>`).join('')}</ol>
+  <button class="btn sec" type="button" data-i="quitar" style="margin-top:18px">Quitar este paseo</button>`;
+ }else{paso='casa';return inicio()}
+ c.innerHTML=h;
+}
+function listaBarrios(q){
+ const s=sinTilde(q.trim()),bs=barrios.map(b=>b.n).sort((a,b)=>bonito(a).localeCompare(bonito(b),'es')).filter(n=>sinTilde(bonito(n)).includes(s));
+ const bot=n=>`<button type="button" data-barrio="${esc(n)}">${esc(bonito(n))}</button>`;
+ if(!bs.length)return '<p>No hay ningún barrio con ese nombre.</p>';
+ return s?`<div class="elige">${bs.map(bot).join('')}</div>`:`<h3 style="margin-top:8px">Para empezar</h3><div class="elige">${['San Telmo','La Boca','Monserrat','Recoleta','Palermo','San Nicolas'].map(bot).join('')}</div><h3>Todos</h3><div class="elige">${bs.map(bot).join('')}</div>`;
+}
+/* el paseo: empieza cerca de ti o en el lugar con más historia, y va sumando paradas hasta llenar tu tiempo */
+function arma(){
+ const n=borr.b,todas=PAR.filter(p=>!p.s);let a,o=[];
+ if(n){
+  const prop=todas.filter(p=>p.b===n);
+  if(prop.length)a=prop.reduce((x,y)=>y.f>x.f?y:x);
+  else{const r=barrios.find(b=>b.n===n).g[0][0],la=r.reduce((s,x)=>s+x[1],0)/r.length,lo=r.reduce((s,x)=>s+x[0],0)/r.length;a=todas.slice().sort((x,y)=>dist(la,lo,x.la,x.lo)-dist(la,lo,y.la,y.lo))[0]}
+ }else a=todas.slice().sort((x,y)=>dist(gps.la,gps.lo,x.la,x.lo)-dist(gps.la,gps.lo,y.la,y.lo))[0];
+ o=[a];
+ const orden=l=>{ // vecino más cercano: desde ti, o desde la punta para no volver sobre tus pasos
+  const r=l.slice();let x=n?r.reduce((p,q)=>dist(a.la,a.lo,q.la,q.lo)>dist(a.la,a.lo,p.la,p.lo)?q:p):a;const s=[x];r.splice(r.indexOf(x),1);
+  while(r.length){r.sort((p,q)=>dist(x.la,x.lo,p.la,p.lo)-dist(x.la,x.lo,q.la,q.lo));x=r.shift();s.push(x)}return s};
+ const largo=l=>l.reduce((s,x,i)=>i?s+dist(l[i-1].la,l[i-1].lo,x.la,x.lo)*1.3:0,0),mins=l=>Math.round(largo(l)/75+l.length*4);
+ while(o.length<12){
+  const v=todas.filter(p=>!o.includes(p)).map(p=>({p,c:Math.min(...o.map(x=>dist(x.la,x.lo,p.la,p.lo)))})).filter(x=>x.c<2500)
+   .map(x=>({...x,c:(x.c+60)/Math.sqrt(x.p.f+3)*(n&&x.p.b!==n?3:1)})).sort((x,y)=>x.c-y.c)[0];
+  if(!v||(o.length>1&&mins(orden([...o,v.p]))>borr.min))break;
+  o=orden([...o,v.p]);
+ }
+ g.plan={t:n?`Paseo por ${bonito(n)}`:'Paseo cerca de ti',b:n||null,ids:o.map(p=>p.id),cuando:fechaDe(borr.cuando).toISOString(),min:mins(o),m:Math.round(largo(o)),ya:{}};
+ guarda();pintaPlan();paso='plan';
+}
+$('inicio').addEventListener('click',e=>{
+ const q=e.target.closest('[data-i],[data-barrio],[data-cuando],[data-min],[data-par]');if(!q||q.tagName==='A')return;
+ const d=q.dataset;document.activeElement?.blur?.();
+ if(d.cuando){borr.cuando=d.cuando;const y=$('v-inicio').scrollTop;inicio();$('v-inicio').scrollTop=y;return}
+ if(d.min){borr.min=+d.min;const y=$('v-inicio').scrollTop;inicio();$('v-inicio').scrollTop=y;return}
+ if(d.par){const p=PAR.find(x=>x.id===+d.par);abre(lugares.get(p.id)||p);return}
+ const nuevo=x=>({cuando:gps&&barrioEn(gps.la,gps.lo)?'ahora':'manana',min:60,...x});
+ if(d.barrio){borr=nuevo({b:d.barrio});paso='cuando'}
+ else if(d.i==='ubica')return ubica();
+ else if(d.i==='cerca'){borr=nuevo({b:null});paso='cuando'}
+ else if(d.i==='sorpresa'){const l=barrios.map(b=>b.n).filter(n=>!g.barrios[n]&&n!==borr.b);const r=l.length?l:barrios.map(b=>b.n);if(!r.length)return;borr={...nuevo({}),...(borr.sorpresa?borr:{}),b:r[Math.floor(Math.random()*r.length)],sorpresa:true};paso='cuando'}
+ else if(d.i==='armar'){if(!PAR.length||!barrios.length){aviso('Todavía estoy cargando los lugares. Prueba en un momento.');return}arma()}
+ else if(d.i==='quitar'){g.plan=null;guarda();pintaPlan();paso='casa'}
+ else if(d.i==='misterio'||d.i==='mapa'){ve(d.i);return}
+ else if(d.i==='vermapa'||d.i==='empezar'){ve('mapa');encuadra();if(d.i==='empezar'&&!acompanando)$('ir').click();return}
+ else paso=d.i;
+ $('v-inicio').scrollTop=0;inicio();
+});
+$('inicio').addEventListener('input',e=>{if(e.target.id==='busca')$('lista').innerHTML=listaBarrios(e.target.value)});
+/* el paseo en el mapa */
+const capaPlan=L.layerGroup().addTo(mapa);
+const delPlan=()=>(g.plan?.ids||[]).map(i=>PAR.find(p=>p.id===i)).filter(Boolean);
+function pintaPlan(){
+ capaPlan.clearLayers();const ps=delPlan();if(!ps.length)return;
+ L.polyline(ps.map(p=>[p.la,p.lo]),{color:'#0f8a83',weight:4,dashArray:'2 9'}).addTo(capaPlan);
+ ps.forEach((p,k)=>{const y=g.plan.ya[p.id];L.marker([p.la,p.lo],{title:p.t,icon:L.divIcon({className:'',iconSize:[32,32],html:`<div style="width:32px;height:32px;border-radius:50%;border:3px solid #fff;background:${y?'#0f8a83':'#a8432a'};color:#fff;display:grid;place-items:center;font:700 14px Figtree,sans-serif;box-shadow:0 2px 6px #0005">${k+1}</div>`})}).on('click',()=>abre(lugares.get(p.id)||p)).addTo(capaPlan)});
+}
+function encuadra(){const ps=delPlan();if(ps.length)mapa.fitBounds(L.latLngBounds(ps.map(p=>[p.la,p.lo])).pad(.25),{animate:false})}
+function sigue(){
+ if(!pos||!g.plan)return;const ps=delPlan();let x=ps.find(p=>!g.plan.ya[p.id]);if(!x)return;
+ for(const p of ps)if(!g.plan.ya[p.id]&&dist(pos[0],pos[1],p.la,p.lo)<60){g.plan.ya[p.id]=1;guarda();pintaPlan()}
+ x=ps.find(p=>!g.plan.ya[p.id]);
+ if(acompanando&&!$('chip').textContent.startsWith('El GPS'))chip(x?`Siguiente parada: ${x.t}, a ${km(dist(pos[0],pos[1],x.la,x.lo))}`:'Terminaste el paseo. ¡Bien caminado!');
+}
+inicio();
+if(g.ubi)ubica();
 niebla();
 }
 </script>
