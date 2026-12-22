@@ -237,12 +237,14 @@ function pinta(){
 }
 async function resumen(p){
  if(p.tx)return p;
+ if(p.id<0){const w=guia(p);p.tx=w?.t||'';p.url='https://es.wikipedia.org/wiki/'+encodeURIComponent((w?.a||p.t).replace(/ /g,'_'));return p}
  const d=await api(WP,{action:'query',pageids:p.id,prop:'extracts|pageimages|info',exintro:1,explaintext:1,exsentences:5,piprop:'thumbnail',pithumbsize:800,inprop:'url'});
  const q=d.query.pages[p.id];p.tx=q.extract||'';p.img=q.thumbnail?.source;p.url=q.fullurl;return p;
 }
 const anio=s=>{const m=String(s||'').match(/\b(1[5-9]\d\d|20[0-2]\d)\b/);return m?+m[1]:null};
 async function antiguas(p){
  if(p.fotos)return p.fotos;
+ if(p.id<0)return p.fotos=[];
  const nom=p.t.replace(/\s*\(.*\)\s*/,'').trim();
  try{
   const d=await api(CM,{action:'query',generator:'search',gsrsearch:`"${nom}" Buenos Aires`,gsrnamespace:6,gsrlimit:50,prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:800,iiextmetadatafilter:'DateTimeOriginal|Artist|LicenseShortName'});
@@ -270,7 +272,7 @@ function hoja(){
  let cuerpo='';
  if(capa==='hoy'){
   cuerpo=(p.img?`<img class="foto" src="${esc(p.img)}" alt="">`:'')+`<p class="tx" style="margin-top:12px">${esc(texto(p)||'Wikipedia no tiene resumen de este lugar.')}</p>
-  <p class="src">${guia(p)?'Texto de Estratos a partir de ':'Fuente: '}<a href="${esc(p.url)}" target="_blank" rel="noopener">Wikipedia, ${esc(p.t)}</a></p>`;
+  <p class="src">${guia(p)?'Texto de Estratos a partir de ':'Fuente: '}<a href="${esc(p.url)}" target="_blank" rel="noopener">Wikipedia, ${esc(guia(p)?.a||p.t)}</a></p>`;
  }else{
   const sel=f.filter(x=>capa==='c100'?hoy-x.a>=100:hoy-x.a>=40&&hoy-x.a<100).slice(0,12);
   cuerpo=sel.map(x=>`<img class="foto" src="${esc(x.src)}" alt="Foto de ${x.a}" loading="lazy"><p class="pie"><span class="tag">${x.a}</span> ${esc(x.autor).slice(0,80)} · ${esc(x.lic)} · <a href="${esc(x.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`).join('');
@@ -520,7 +522,7 @@ $('misterio').addEventListener('click',e=>{
 });
 /* inicio: dónde estás, qué quieres recorrer y cuándo. El mapa viene después */
 let PAR=[],BID={},gps=null,sinGps='',paso=g.ubi||g.plan?'casa':'hola',borr={};
-fetch('paradas.json').then(r=>r.json()).then(d=>{BID=d.barrios;PAR=d.paradas.map(([id,t,la,lo,b,f,s])=>({id,t,la,lo,b,f,s}));inicio();pintaPlan()}).catch(()=>{});
+fetch('paradas.json').then(r=>r.json()).then(d=>{BID=d.barrios;PAR=d.paradas.map(([id,t,la,lo,b,f,s])=>({id,t,la,lo,b,f,s}));for(const p of PAR){const v=lugares.get(p.id);if(v)v.t=p.t;else lugares.set(p.id,{id:p.id,t:p.t,la:p.la,lo:p.lo})}pinta();inicio();pintaPlan()}).catch(()=>{});
 const km=d=>d<1000?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).toLocaleString('es-AR',{maximumFractionDigits:d<10000?1:0})} km`;
 const cuentaBarrio=n=>GUIA[BID[n]]?.t||'';
 const frase=(t,n)=>t.split(/(?<=[.!?])\s+/).slice(0,n).join(' ');
