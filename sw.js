@@ -1,5 +1,5 @@
 /* Guarda la app para que abra sin conexión. Las ciudades las descarga y las guarda la página. V y BASE los pone hacer.js */
-const V='171dd42f';
+const V='2cb56df9';
 const BASE=["./","estilo.css?v=ddf54b81","sonido.js?v=18cdec74","arte/botas.webp","arte/brujula.webp","arte/cabildo.webp","arte/cafe.webp","arte/carta.webp","arte/casas.webp","arte/cementerio.webp","arte/ciudad.webp","arte/escuela.webp","arte/estacion.webp","arte/estadio.webp","arte/grano.webp","arte/hospital.webp","arte/iglesia.webp","arte/mercado.webp","arte/moneda.webp","arte/monumento.webp","arte/museo.webp","arte/pala.webp","arte/palacio.webp","arte/pampa.webp","arte/parque.webp","arte/pincel.webp","arte/plaza.webp","arte/puente.webp","arte/teatro.webp","arte/tierra.webp"];
 const FUERA=['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 const LETRA='https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap';
