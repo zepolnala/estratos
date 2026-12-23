@@ -99,7 +99,9 @@ new ResizeObserver(()=>{if($('mapa').clientWidth){mapa.invalidateSize();niebla()
 let barrios=[];
 const dentro=(x,y,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
 const bonito=n=>C?.nombres[n]||n;
-const barrioEn=(la,lo)=>barrios.find(b=>b.g.some(p=>dentro(lo,la,p[0])&&!p.slice(1).some(h=>dentro(lo,la,h))));
+const enBarrio=(la,lo)=>barrios.find(b=>b.g.some(p=>dentro(lo,la,p[0])&&!p.slice(1).some(h=>dentro(lo,la,h))));
+/* entre dos barrios los límites dejan rendijas: en una esquina así vale el que esté a unos 40 m */
+const barrioEn=(la,lo)=>{let b=enBarrio(la,lo);for(let k=0;!b&&k<8;k++)b=enBarrio(la+4e-4*Math.sin(k*Math.PI/4),lo+4.5e-4*Math.cos(k*Math.PI/4));return b};
 const pieza=n=>{const i=barrios.map(b=>b.n).sort().indexOf(n);return `<span class="az" style="background-position:${i%8*100/7}% ${Math.floor(i/8)*20}%"></span>`};
 function donde([la,lo]){
  if(!C)return;
@@ -529,6 +531,7 @@ async function vuelta(v){
  }else if(v.voz&&H&&v.voz.n===turno)H.i=v.voz.i;
  else if(!v.voz&&sonando()){H.i=H.fr.length;sigueVoz();if(v.hace<1e8)ultimaVoz=Date.now()-v.hace}
  pintaRepro();
+ if(!v.andando&&acompanando&&!g.casa)para(); // llevabas mucho rato quieto y dejó de seguirte
  const u=v.puntos[v.puntos.length-1];if(u)mueve(u[0],u[1],u[2]);
  pinta();pintaPlan();inicio();if($('v-pasaporte').classList.contains('on'))pasaporte();if($('v-misterio').classList.contains('on'))misterio();
  const n=Object.keys(g.barrios).length-b0,cs=[];
@@ -536,7 +539,6 @@ async function vuelta(v){
  if(n)cs.push(n===1?`entraste en ${bonito(barrio)}`:`entraste en ${n} barrios nuevos`);
  if(trozos)cs.push(trozos===1?'encontraste un trozo de la carta':`encontraste ${trozos} trozos de la carta`);
  if(cs.length){const t=cs.join(cs.length>2?', ':' y ');momento({arte:barrio?pieza(barrio):trozos?'<img class="obj" src="arte/carta.webp" alt="">':`<img class="obj" src="${papel(ps[ps.length-1])}" alt="">`,t:'Con el teléfono guardado',x:mayus(t)+'.',b:acompanando?'Seguir caminando':'Cerrar',son:'sello'})}
- if(!v.andando&&acompanando&&!g.casa)para(); // llevabas mucho rato quieto y dejó de seguirte
  for(const p of ps)try{await resumen(p);ganaFoto(p,await antiguas(p))}catch(e){}
 }
 
