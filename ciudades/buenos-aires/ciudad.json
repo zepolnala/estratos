@@ -1,0 +1,130 @@
+{
+ "n": "Buenos Aires",
+ "la": -34.6037,
+ "lo": -58.3816,
+ "zona": "Comuna",
+ "nombres": {
+  "Agronomia": "Agronomía",
+  "Constitucion": "Constitución",
+  "Nuñez": "Núñez",
+  "San Cristobal": "San Cristóbal",
+  "San Nicolas": "San Nicolás",
+  "Velez Sarsfield": "Vélez Sarsfield",
+  "Villa Del Parque": "Villa del Parque",
+  "Villa Gral. Mitre": "Villa General Mitre",
+  "Villa Ortuzar": "Villa Ortúzar",
+  "Villa Pueyrredon": "Villa Pueyrredón"
+ },
+ "primeros": [
+  "San Telmo",
+  "La Boca",
+  "Monserrat",
+  "Recoleta",
+  "Palermo",
+  "San Nicolas"
+ ],
+ "deAqui": "argentin|buenos aires|rioplatense|r[ií]o de la plata",
+ "calleDeAqui": "buenos aires|porteñ",
+ "buscaPersona": "argentino",
+ "limpia": [
+  [
+   ",?\\s*(en|de) la (Ciudad Autónoma de Buenos Aires|ciudad de Buenos Aires),? (capital de la )?(República )?Argentina",
+   "gi",
+   " $1 Buenos Aires"
+  ],
+  [
+   "Ciudad Autónoma de Buenos Aires",
+   "g",
+   "Buenos Aires"
+  ],
+  [
+   ",\\s*(República )?Argentina\\b(?!o|a)",
+   "g",
+   ""
+  ]
+ ],
+ "fotos": "Plaza de Mayo, el Cabildo y Caminito las tienen de hace más de cien años.",
+ "fuentes": "Límites de los barrios: <a href=\"https://data.buenosaires.gob.ar/dataset/barrios\">Buenos Aires Data</a>.",
+ "misterio": {
+  "t": "El arroyo que nadie ve",
+  "lugar": "San Telmo, 1871",
+  "x": "Cinco lugares y una carta",
+  "fin": "Resolviste el misterio de San Telmo.",
+  "trozo": "Encontraste otro trozo de la carta de Clara.",
+  "final": "Clara siguió el arroyo hasta el final. Ahora tú también.",
+  "carta": "La carta de Clara",
+  "partida": "Está partida en cinco. En cada lugar hay un trozo.",
+  "nota": "El relato de Clara es inventado. Los lugares y los hechos son reales, con su fuente.",
+  "centro": [
+   -34.6205,
+   -58.3712
+  ],
+  "lugares": [
+   {
+    "id": "dorrego",
+    "n": "Plaza Dorrego",
+    "la": -34.62047,
+    "lo": -58.37178,
+    "pista": "Empieza donde paraban las carretas antes de cruzar el arroyo. Hoy, los domingos, se llena de antigüedades.",
+    "hecho": "Antes de ser plaza, este cuarto de manzana se llamaba Hueco del Alto o Alto de las carretas: los carros de bueyes se detenían aquí antes de cruzar el arroyo Tercero del Sur, que corría por donde hoy están la calle Defensa y el Pasaje San Lorenzo. Lleva el nombre de Manuel Dorrego desde 1900, y la feria de los domingos se hace desde 1970.",
+    "fuente": [
+     "Wikipedia, Plaza Dorrego",
+     "https://es.wikipedia.org/wiki/Plaza_Dorrego"
+    ],
+    "relato": "Marzo de 1871. La fiebre amarilla vacía San Telmo y las familias que pueden huyen al norte. Clara se queda. Antes de que su hermano Tomás se vaya, le deja una sola instrucción: «Si quieres saber por qué no vengo, sigue el arroyo»."
+   },
+   {
+    "id": "minima",
+    "n": "Casa Mínima",
+    "la": -34.61676,
+    "lo": -58.37135,
+    "pista": "Sigue el arroyo hacia el norte, hasta un pasaje que fue su cauce. Allí está la casa más angosta de la ciudad.",
+    "hecho": "Mide 3,27 metros de ancho y 13 de fondo. El barrio cuenta que se la regalaron en 1813 a un esclavo liberado, pero es una leyenda: en 1813 solo se declaró la libertad de vientres, y la esclavitud no se abolió hasta 1853.",
+    "fuente": [
+     "Wikipedia, Casa Mínima",
+     "https://es.wikipedia.org/wiki/Casa_M%C3%ADnima"
+    ],
+    "relato": "En la puerta verde, una nota con la letra de Clara: «No creas todo lo que se cuenta en este barrio. Busca la casa que se llamaba como el pasaje de la plaza»."
+   },
+   {
+    "id": "iglesia",
+    "n": "Iglesia de San Pedro Telmo",
+    "la": -34.62096,
+    "lo": -58.37058,
+    "pista": "Junto a Plaza Dorrego hay un pasaje llamado Bethlem. Busca la iglesia que se llamó Belén cuando la levantaron los jesuitas.",
+    "hecho": "Los jesuitas empezaron a construirla en 1734 con el nombre de Iglesia de Nuestra Señora de Belén. Se terminó y se reformó mucho después, pero conserva gran parte de la obra original: es una de las iglesias más antiguas de la ciudad.",
+    "fuente": [
+     "Wikipedia, Iglesia de San Pedro Telmo",
+     "https://es.wikipedia.org/wiki/Iglesia_de_San_Pedro_Telmo_(Buenos_Aires)"
+    ],
+    "relato": "El sacristán recuerda a Clara: viene cada mañana a buscar mantas y agua limpia. «Dijo que, si alguien preguntaba, fuera a ver lo que todavía no existe»."
+   },
+   {
+    "id": "mercado",
+    "n": "Mercado de San Telmo",
+    "la": -34.61905,
+    "lo": -58.37251,
+    "pista": "Busca un techo de hierro y vidrio que se levantó en 1897, con su entrada principal en Bolívar y Carlos Calvo.",
+    "hecho": "Lo proyectó el ingeniero arquitecto Juan Antonio Buschiazzo para Antonio Devoto. El cuerpo central, con entrada por Bolívar y Carlos Calvo, es de 1897; en 1930 se le añadieron los brazos hacia Defensa y Estados Unidos.",
+    "fuente": [
+     "Wikipedia, Mercado de San Telmo",
+     "https://es.wikipedia.org/wiki/Mercado_de_San_Telmo"
+    ],
+    "relato": "Aquí no había nada en 1871: el mercado llegó veintiséis años después. En una de sus columnas alguien dejó grabadas unas iniciales, C. y T., y una flecha hacia el sur, hacia la barranca."
+   },
+   {
+    "id": "lezama",
+    "n": "Parque Lezama",
+    "la": -34.62667,
+    "lo": -58.36944,
+    "pista": "Baja por Defensa hasta la barranca donde, según algunos historiadores, empezó la ciudad.",
+    "hecho": "Algunos historiadores creen que aquí fundó Pedro de Mendoza la primera Buenos Aires en 1536, una ciudad que luego se abandonó; otros lo dudan, porque no hay pruebas arqueológicas. En 1937 se inauguró en el parque un gran monumento a Mendoza, y en su terreno está el Museo Histórico Nacional.",
+    "fuente": [
+     "Turismo de Buenos Aires, Parque Lezama",
+     "https://turismo.buenosaires.gob.ar/es/atractivo/parque-lezama"
+    ],
+    "relato": "Al pie de la barranca, la última página: «Tomás, me quedé a cuidar a los que no podían irse. Vuelve cuando llegue el frío, que dicen que se lleva la fiebre. Te espero donde empezó todo»."
+   }
+  ]
+ }
+}

@@ -1,0 +1,46 @@
+[
+ {
+  "id": "buenos-aires",
+  "n": "Buenos Aires",
+  "pais": "Argentina",
+  "clave": "estratos-ba-1",
+  "la": -34.6037,
+  "lo": -58.3816,
+  "x": "48 barrios, 363 lugares con su historia y un misterio en San Telmo.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 5998,
+    "v": "a3ae3bc3"
+   },
+   {
+    "n": "barrios.json",
+    "b": 165777,
+    "v": "c242ab6a"
+   },
+   {
+    "n": "guia.json",
+    "b": 125907,
+    "v": "14e184b9"
+   },
+   {
+    "n": "paradas.json",
+    "b": 26719,
+    "v": "6dac56e5"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 191816,
+    "v": "f0ede8a1"
+   }
+  ],
+  "b": 516217,
+  "v": "788a9d99",
+  "caja": [
+   -34.7053,
+   -58.5315,
+   -34.5265,
+   -58.3352
+  ]
+ }
+]
