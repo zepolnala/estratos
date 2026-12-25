@@ -9,7 +9,7 @@ for(const c of cat){
 }
 fs.writeFileSync('ciudades.json',JSON.stringify(cat,null,1));
 let h=fs.readFileSync('index.html','utf8').replace(/(estilo\.css|sonido\.js)\?v=\w+/g,(_,n)=>`${n}?v=${hash(fs.readFileSync(n))}`);fs.writeFileSync('index.html',h);
-const arte=fs.readdirSync('arte').filter(f=>f.endsWith('.webp')).map(f=>'arte/'+f),base=['./',...h.match(/(estilo\.css|sonido\.js)\?v=\w+/g),...arte];
-const v=hash(h+arte.map(f=>hash(fs.readFileSync(f))).join());
+const arte=fs.readdirSync('arte').filter(f=>f.endsWith('.webp')).map(f=>'arte/'+f),base=['./',...h.match(/(estilo\.css|sonido\.js)\?v=\w+/g),...fs.readdirSync('lib').filter(f=>/\.(css|js|woff2)$/.test(f)).map(f=>'lib/'+f),...arte];
+const v=hash(h+base.slice(3).map(f=>hash(fs.readFileSync(f))).join());
 const s=fs.readFileSync('sw.js','utf8').replace(/const V=.*/,`const V='${v}';`).replace(/const BASE=.*/,`const BASE=${JSON.stringify(base)};`);fs.writeFileSync('sw.js',s);
 console.log('app',v,'·',cat.map(c=>`${c.n} ${c.v} ${(c.b/1e6).toFixed(2)} MB`).join(', '));

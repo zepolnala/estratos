@@ -5,10 +5,9 @@
 <title>Estratos</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#bbcdd1">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=ddf54b81">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="lib/letra.css">
+<link rel="stylesheet" href="estilo.css?v=6b00d423">
 </head>
 <body>
 <div id="app">
@@ -42,12 +41,14 @@
 <div id="momento" role="dialog" aria-modal="true" aria-labelledby="m-t"><div id="m-a"></div><h2 id="m-t"></h2><p id="m-x"></p><button class="btn" id="m-b" type="button"></button></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="lib/leaflet.js"></script>
 <script src="sonido.js?v=18cdec74"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* dentro de la app de iPhone o Android: las pantallas van en la app y las ciudades las guarda el teléfono */
+const DENTRO=!!window.estratosDentro;
 const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
 const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'}),{signal:AbortSignal.timeout?.(12000)}).then(r=>r.json());
 const CERO=()=>({rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,mis:{},misOn:false,calles:{},pend:{},paseos:[],plan:null});
@@ -71,7 +72,7 @@ const vibra=(p,k='suave')=>{try{navigator.vibrate?.(p);window.webkit?.messageHan
 /* mapa */
 const mapa=L.map('mapa',{zoomControl:false}).setView([0,0],15);
 mapa.createPane('papel').style.zIndex=150;const capaPapel=L.layerGroup().addTo(mapa); // el plano de barrios, debajo de las calles: sin conexión es lo que se ve
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mapa);
+L.tileLayer(DENTRO?'teselas/{z}/{x}/{y}.png':'https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mapa);
 const yo=L.marker([0,0],{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:'',iconSize:[26,26],html:'<div class="yo"></div>'})});
 const capaLugares=L.layerGroup().addTo(mapa);
 const lugares=new Map();
@@ -271,7 +272,15 @@ $('h-cava').addEventListener('click',()=>{
 });
 function cierra(){$('hoja').classList.remove('on');abierto=null;tapa=null;pintaRepro();if($('v-pasaporte').classList.contains('on'))pasaporte()}
 $('h-x').addEventListener('click',()=>{suena.toca();cierra()});
+/* sin conexión una foto no llega: se dice, en vez de dejar el icono de imagen rota */
+$('hoja').addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.classList.contains('foto'))return;const d=document.createElement('div');d.className='foto falta';d.textContent=navigator.onLine?'Esta foto no se pudo cargar.':'Esta foto necesita conexión.';i.replaceWith(d)},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('momento').classList.contains('on'))$('m-b').click();else if(abierto)cierra()}});
+
+/* el botón de atrás de Android: cierra lo que esté encima o vuelve a la primera pestaña; false si ya no hay adónde volver */
+if(DENTRO)window.atras=()=>{
+ if($('momento').classList.contains('on'))$('m-b').click();else if(abierto)cierra();else if(!$('v-inicio').classList.contains('on'))document.querySelector('nav [data-v=inicio]').click();else return false;
+ return true;
+};
 
 /* voz: frase a frase, para poder parar y seguir donde iba */
 let voz=null;
@@ -646,26 +655,26 @@ const aCiudad=c=>gps?(enCaja(c,gps)?0:dist(gps.la,gps.lo,c.la,c.lo)):null;
 const laCercana=()=>(gps&&ciudadDe(gps))||A.cat.slice().sort((a,b)=>aCiudad(a)-aCiudad(b))[0];
 /* descarga archivo a archivo: si se corta, la próxima vez sigue con los que falten */
 async function trae(c,senal,avisa){
- if(!window.caches)return;
- const k=await caches.open(cajon(c.id,c.v));let hecho=0;
+ if(!DENTRO&&!window.caches)return;
+ const k=DENTRO?null:await caches.open(cajon(c.id,c.v));let hecho=0;
  for(const f of c.archivos){
   const u=rutaDe(c,f);
-  if(!await k.match(u)){
+  if(!k||!await k.match(u)){
    const r=await fetch(u,{signal:senal});if(!r.ok)throw Error('red');
    const tr=[];let n=0;
    if(r.body?.getReader){const l=r.body.getReader();for(;;){const {done,value}=await l.read();if(done)break;tr.push(value);n+=value.length;avisa?.((hecho+n)/c.b)}}
    else{const b=await r.arrayBuffer();tr.push(b);n=b.byteLength}
    if(n!==f.b)throw Error('incompleta');
-   await k.put(u,new Response(new Blob(tr),{headers:{'Content-Type':f.n.endsWith('.json')?'application/json':'image/webp'}}));
+   if(k)await k.put(u,new Response(new Blob(tr),{headers:{'Content-Type':f.n.endsWith('.json')?'application/json':'image/webp'}}));
   }
   hecho+=f.b;avisa?.(hecho/c.b);
  }
 }
 async function saca(id,v,arch){ // lee un archivo descargado
- if(!window.caches)return fetch(rutaDe({id},arch));
+ if(DENTRO||!window.caches)return fetch(rutaDe({id},arch)).then(r=>{if(!r.ok)throw Error('falta '+arch.n);return r});
  const r=await (await caches.open(cajon(id,v))).match(rutaDe({id},arch));if(!r)throw Error('falta '+arch.n);return r;
 }
-const limpiaCajones=async(id,menos)=>{if(window.caches)for(const k of await caches.keys())if(k.startsWith(`ciudad-${id}-`)&&k!==menos)await caches.delete(k)};
+const limpiaCajones=async(id,menos)=>{if(DENTRO)manda('borra',{id,quedan:menos?A.bajadas[id].archivos.map(f=>f.n+'?v='+f.v):[]});else if(window.caches)for(const k of await caches.keys())if(k.startsWith(`ciudad-${id}-`)&&k!==menos)await caches.delete(k)};
 async function descarga(c){
  if(!c||trayendo)return;
  trayendo=new AbortController();avance=0;falloCiu='';paso='ciudad';inicio();
@@ -695,7 +704,7 @@ async function abreCiudad(id){
  for(const z of barrios)L.polygon(z.g.map(p=>p.map(r=>r.map(([lo,la])=>[la,lo]))),{pane:'papel',interactive:false,color:'#b98d5c',weight:2,fillColor:'#f3e3c5',fillOpacity:1}).addTo(capaPapel);
  paso='casa';ultPaso='';
  if(gps){if(barrioEn(gps.la,gps.lo)){mapa.setView([gps.la,gps.lo],16);mueve(gps.la,gps.lo)}}else if(g.ubi)ubica();
- guarda();pinta();pintaPlan();niebla();inicio();manda('listo');
+ guarda();pinta();pintaPlan();niebla();inicio();avisaGuia(true);manda('listo');
 }
 /* si hay textos nuevos de tu ciudad, bajan solos y se ven la próxima vez que abras */
 async function alDia(){
@@ -882,7 +891,7 @@ function sigue(){
  if(q){guarda();pintaPlan();if(delPlan().every(p=>g.plan.ya[p.id]))suena.cierre()}
 }
 empieza();
-navigator.serviceWorker?.register('sw.js').catch(()=>{});
+if(!DENTRO)navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
