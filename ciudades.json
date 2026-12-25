@@ -42,5 +42,105 @@
    -34.5265,
    -58.3352
   ]
+ },
+ {
+  "id": "salta",
+  "n": "Salta",
+  "pais": "Argentina",
+  "clave": "estratos-salta-1",
+  "la": -24.7892,
+  "lo": -65.4103,
+  "arte": "ciudades/salta/portada.webp",
+  "x": "8 zonas y 38 lugares con su historia, de la plaza a la cima del San Bernardo.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 713,
+    "v": "9ffe3f65"
+   },
+   {
+    "n": "barrios.json",
+    "b": 4704,
+    "v": "a208c45e"
+   },
+   {
+    "n": "guia.json",
+    "b": 16408,
+    "v": "e4e03979"
+   },
+   {
+    "n": "paradas.json",
+    "b": 2858,
+    "v": "ca488597"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 29520,
+    "v": "051d4fea"
+   },
+   {
+    "n": "portada.webp",
+    "b": 51276,
+    "v": "ec37d102"
+   }
+  ],
+  "b": 105479,
+  "v": "8e321300",
+  "caja": [
+   -24.8035,
+   -65.5085,
+   -24.718,
+   -65.386
+  ]
+ },
+ {
+  "id": "bariloche",
+  "n": "Bariloche",
+  "pais": "Argentina",
+  "clave": "estratos-bariloche-1",
+  "la": -41.1335,
+  "lo": -71.3103,
+  "arte": "ciudades/bariloche/portada.webp",
+  "x": "9 zonas y 36 lugares con su historia, del Centro Cívico al Llao Llao y Colonia Suiza.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 721,
+    "v": "5bbfc01f"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1521,
+    "v": "9a4f6c05"
+   },
+   {
+    "n": "guia.json",
+    "b": 15355,
+    "v": "c40a5132"
+   },
+   {
+    "n": "paradas.json",
+    "b": 2488,
+    "v": "a4c3c45f"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 43660,
+    "v": "8dd20bef"
+   },
+   {
+    "n": "portada.webp",
+    "b": 42160,
+    "v": "bf5a67c3"
+   }
+  ],
+  "b": 105905,
+  "v": "7d1649f4",
+  "caja": [
+   -41.19,
+   -71.588,
+   -41.034,
+   -71.262
+  ]
  }
 ]

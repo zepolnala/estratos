@@ -106,7 +106,7 @@ const pieza=n=>{const i=barrios.map(b=>b.n).sort().indexOf(n);return `<span clas
 function donde([la,lo]){
  if(!C)return;
  const b=barrioEn(la,lo);
- $('barrio').innerHTML=b?`<b>${esc(bonito(b.n))}</b>${esc(C.zona)} ${esc(b.c)}`:`<b>Fuera de la zona</b>tienes abierta ${esc(C.n)}`;
+ $('barrio').innerHTML=b?`<b>${esc(bonito(b.n))}</b>${esc(`${C.zona} ${b.c}`.trim())}`:`<b>Fuera de la zona</b>tienes abierta ${esc(C.n)}`;
  if(b&&!g.barrios[b.n]){g.barrios[b.n]=new Date().toLocaleDateString('es-AR');guarda();
   momento({arte:pieza(b.n),t:bonito(b.n),x:'Barrio nuevo. Su pieza ya está en tu pasaporte.',b:acompanando?'Seguir caminando':'Guardarla',son:'sello',dura:acompanando?7000:0});
   if(acompanando)di(`Entraste en ${bonito(b.n)}.`)}
@@ -156,7 +156,8 @@ async function resumen(p){
  let d;try{d=await api(WP,{action:'query',pageids:p.id,prop:'extracts|pageimages|info',exintro:1,explaintext:1,exsentences:5,piprop:'thumbnail',pithumbsize:800,inprop:'url'})}catch(e){const w=guia(p);if(!w)throw e;p.url='https://es.wikipedia.org/wiki/'+encodeURIComponent((w.a||p.t).replace(/ /g,'_'));return p}
  const q=d.query.pages[p.id];p.tx=q.extract||'';p.img=/\.svg/i.test(q.thumbnail?.source||'')?'':q.thumbnail?.source;p.url=q.fullurl;return p;
 }
-const anio=s=>{const m=String(s||'').match(/\b(1[5-9]\d\d|20[0-2]\d)\b/);return m?+m[1]:null};
+/* el 30-12-1899 es la fecha vacía de muchas cámaras y programas: no cuenta */
+const anio=s=>{const m=String(s||'').replace(/\b1899\D12\D3[01]\b/g,'').match(/\b(1[5-9]\d\d|20[0-2]\d)\b/);return m?+m[1]:null};
 async function antiguas(p){
  if(p.fotos)return p.fotos;
  if(p.id<0)return p.fotos=[];
@@ -201,7 +202,7 @@ function hoja(){
  const p=abierto,n=capas.length;
  const una=(k,tit,pista,cont)=>`<section class="t capa ${k===capa?'on':''}" style="--f:${TIERRA[k][0]};--c:${TIERRA[k][1]};--i:${k}"><button type="button" data-capa="${k}" aria-expanded="${k===capa}"><b>${tit}</b><span>${pista}</span></button><div class="c"><div>${cont}</div></div></section>`;
  const hoy=(p.img?`<img class="foto" src="${esc(p.img)}" alt="${esc(nombre(p.t))}, hoy">${p.deHoy?`<p class="src">${pieFoto(p.deHoy)}</p>`:''}`:'')+(p.intro?`<p class="tx"><b>${esc(p.intro)}</b></p>`:'')+`<p class="tx">${esc(texto(p)||(p.sinRed?'Sin conexión no puedo traer la historia de este lugar.':'Wikipedia no tiene resumen de este lugar.'))}</p>
-  <p class="src">${guia(p)?'Texto de Estratos a partir de ':'Fuente: '}<a href="${esc(p.url||'https://es.wikipedia.org')}" target="_blank" rel="noopener">Wikipedia, ${esc(guia(p)?.a||p.fuente||p.t)}</a>${p.calle?'. El nombre de la calle, de OpenStreetMap.':''}</p>${n||p.calle?'':`<p class="src">${p.sinRed?'Las fotos necesitan conexión. Vuelve a abrir este lugar cuando la tengas.':'Debajo no encontré fotos antiguas todavía.'}</p>`}`;
+  <p class="src">${guia(p)?'Texto de Estratos a partir de ':'Fuente: '}${guia(p)?.u?`<a href="${esc(guia(p).u[1])}" target="_blank" rel="noopener">${esc(guia(p).u[0])}</a>`:`<a href="${esc(p.url||'https://es.wikipedia.org')}" target="_blank" rel="noopener">Wikipedia, ${esc(guia(p)?.a||p.fuente||p.t)}</a>`}${p.calle?'. El nombre de la calle, de OpenStreetMap.':''}</p>${n||p.calle?'':`<p class="src">${p.sinRed?'Las fotos necesitan conexión. Vuelve a abrir este lugar cuando la tengas.':'Debajo no encontré fotos antiguas todavía.'}</p>`}`;
  $('h-c').innerHTML=cieloDe(p)+una(0,'Hoy',n&&!serio(p)?'Hay más debajo':'',hoy)+capas.map((c,j)=>{
   const fondo=j===n-1,sucia=fondo&&g.pend[p.id]&&!mia(p);
   return una(j+1,c.a,`hace ${hoyAnio-c.a} años`,`<div class="fotos">${(sucia?c.f.filter(x=>x.url===p.fotos[0].url):c.f).map(x=>`<figure>${sucia?'<div class="tapa libre">':''}<img class="foto" src="${esc(x.src)}" alt="Foto de ${x.a}" loading="lazy">${sucia?'<canvas></canvas><img class="pincel" src="arte/pincel.webp" alt=""></div>':''}<figcaption>${x.a!==c.a?`<b>${x.a}</b> · `:''}${pieFoto(x)}</figcaption></figure>`).join('')}</div>${fondo&&!serio(p)&&!mia(p)?`<p class="src" id="h-n">${sucia?'Está tapada de tierra. Pásale el pincel con el dedo.':'Ve hasta allí y esta foto será tuya.'}</p>`:''}`)}).join('')+'<div style="height:40px"></div>';
@@ -680,14 +681,16 @@ async function descarga(c){
  }
 }
 function cambia(c){if(acompanando)para();A.ciudad=c.id;guarda();location.reload()}
+let PORTADA='arte/ciudad.webp';
 async function abreCiudad(id){
  const b=A.bajadas[id],x=n=>b.archivos.find(f=>f.n===n),j=n=>saca(id,b.v,x(n)).then(r=>r.json());
  const [ci,ba,gu,pa,pz]=await Promise.all([j('ciudad.json'),j('barrios.json'),j('guia.json'),j('paradas.json'),saca(id,b.v,x('piezas.webp')).then(r=>r.blob())]);
+ PORTADA=x('portada.webp')?URL.createObjectURL(await saca(id,b.v,x('portada.webp')).then(r=>r.blob())):'arte/ciudad.webp';
  cargaG(A.cat.find(c=>c.id===id)?.clave||'estratos-'+id);
  C=ci;MIS=ci.misterio?.lugares||[];barrios=ba;GUIA=gu;BID=pa.barrios;deAqui=new RegExp(ci.deAqui,'i');calleDeAqui=new RegExp(ci.calleDeAqui,'i');
  PAR=pa.paradas.map(([id,t,la,lo,b,f,s])=>({id,t,la,lo,b,f,s}));for(const p of PAR)lugares.set(p.id,{...p});
  document.documentElement.style.setProperty('--piezas',`url(${URL.createObjectURL(pz)})`);
- $('barrio').innerHTML=`<b>${esc(C.n)}</b>${barrios.length} barrios`;
+ $('barrio').innerHTML=`<b>${esc(C.n)}</b>${barrios.length} ${C.zona?'barrios':'zonas'}`;
  mapa.setView([C.la,C.lo],15);
  for(const z of barrios)L.polygon(z.g.map(p=>p.map(r=>r.map(([lo,la])=>[la,lo]))),{pane:'papel',interactive:false,color:'#b98d5c',weight:2,fillColor:'#f3e3c5',fillOpacity:1}).addTo(capaPapel);
  paso='casa';ultPaso='';
@@ -724,7 +727,7 @@ function pintaCiudad(){
  }
  if(!elegida)return `<div class="cielo"><small>Un momento</small><h2>Buscando dónde estás…</h2><img class="arte" src="arte/ciudad.webp" alt=""></div>`;
  const c=elegida,d=aCiudad(c),p=lee(c.clave);
- return `<div class="cielo"><small>${d===null?esc(c.pais):d<30000?'Tienes cerca':`La más cercana está a ${km(d)}`}</small><h2>${esc(c.n)}</h2><p>${esc(c.x)}${p&&Object.keys(p.barrios||{}).length?' Tu pasaporte sigue guardado.':''}</p><img class="arte" src="arte/ciudad.webp" alt=""></div>`
+ return `<div class="cielo"><small>${d===null?esc(c.pais):d<30000?'Tienes cerca':`La más cercana está a ${km(d)}`}</small><h2>${esc(c.n)}</h2><p>${esc(c.x)}${p&&Object.keys(p.barrios||{}).length?' Tu pasaporte sigue guardado.':''}</p><img class="arte" src="${esc(c.arte||'arte/ciudad.webp')}" alt=""></div>`
  +(trayendo?conBarra(`<b style="font-size:26px">Descargando, <span id="b-n">${Math.floor(avance*100)} %</span></b><div class="baja"><i style="width:${avance*100}%"></i></div>${peso(c.b)}. No cierres la app hasta que termine.`)+`<div class="ops"><button class="t op" type="button" data-i="parar" style="--f:var(--barro)"><b>Cancelar</b><span>Puedes seguir más tarde</span></button></div>`
  :(falloCiu?conBarra(esc(falloCiu)):'')+capasOp([op('bajar',falloCiu?'Volver a intentarlo':`Descargar ${esc(c.n)}`,`Ocupa ${peso(c.b)}`),...(gps?[]:[op('ubica','Usar mi ubicación','Para saber en qué ciudad estás')]),op('ciudades','Ver todas las ciudades','Por si vas a otra')])
  +'<div class="t nota">Las historias, la voz y tus paseos funcionan después sin conexión. Las calles del mapa y las fotos la necesitan.</div>');
@@ -766,10 +769,10 @@ function inicio(){
   h=`<div class="cielo"><small>Estratos</small><h2>La ciudad te cuenta su historia mientras caminas</h2><p>Debajo de cada esquina hay otra más vieja. Camina, escucha y cava.</p><img class="arte" src="arte/ciudad.webp" alt=""></div>`+capasOp([op('ubica','Usar mi ubicación','Para contarte lo que tienes delante'),op('ciudades','Elegir una ciudad','Si prefieres no compartirla')]);
  }else if(paso==='ciudad'||paso==='ciudades'){h=pintaCiudad();
  }else if(paso==='casa'){
-  let s,arte='ciudad';
+  let s,arte=PORTADA;
   if(buscando||(gps&&!barrios.length))s='<small>Un momento</small><h2>Buscando dónde estás…</h2>';
   else if(b)s=`<small>Estás en</small><h2>${esc(bonito(b.n))}</h2><p>${esc(frase(cuentaBarrio(b.n),2))}</p>`;
-  else if(gps){const l=lejos();arte='pampa';s=`<small>Ahora mismo</small><h2>Estás fuera de ${esc(C.n)}</h2><p>El barrio más cercano es ${esc(bonito(l.n))}, a unos ${km(l.m)}. Desde aquí puedes preparar tu paseo y escucharlo.</p>`}
+  else if(gps){const l=lejos();arte='arte/pampa.webp';s=`<small>Ahora mismo</small><h2>Estás fuera de ${esc(C.n)}</h2><p>El barrio más cercano es ${esc(bonito(l.n))}, a unos ${km(l.m)}. Desde aquí puedes preparar tu paseo y escucharlo.</p>`}
   else s=`<small>${esc(C.n)}</small><h2>¿Qué quieres recorrer?</h2><p>${esc(sinGps||'Dime dónde estás y te propongo algo cerca.')}</p>`;
   const l=[];
   if(g.plan){const p=g.plan,q=p.ids.filter(i=>!p.ya[i]).length;l.push(op('plan',esc(p.t),q?`Tu paseo, ${dicho(p.cuando)} · ${p.ids.length} paradas${q<p.ids.length?`, te quedan ${q}`:''}`:'Terminado. Míralo otra vez'))}
@@ -777,7 +780,7 @@ function inicio(){
   if(b)l.push(op('cerca','Lo que tengo cerca','Un paseo que empieza donde estás'));else if(!buscando&&!gps)l.push(op('ubica','Usar mi ubicación','Para empezar donde estás'));
   l.push(op('barrios','Elegir un barrio',`Los ${barrios.length}, cada uno con su historia`),op('sorpresa','Sorpréndeme','Un barrio que todavía no conoces'));if(MIS.length)l.push(op('misterio','Resolver un misterio',`${C.misterio.lugar}. ${C.misterio.x}`));
   if(!g.plan)l.push(op('mapa','Ver el mapa','Mirar por tu cuenta'));
-  h=`<div class="cielo">${s}<img class="arte" src="arte/${arte}.webp" alt=""></div>`+capasOp(l);
+  h=`<div class="cielo">${s}<img class="arte" src="${arte}" alt=""></div>`+capasOp(l);
  }else if(paso==='barrios'){
   h=cab('casa','Volver','<h2 style="margin-bottom:24px">Elige un barrio</h2>')+`<div class="t cuerpo"><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar un barrio" autocomplete="off"><div id="lista">${listaBarrios('')}</div></div>`;
  }else if(paso==='cuando'){
