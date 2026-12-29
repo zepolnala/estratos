@@ -6,12 +6,12 @@
   "clave": "estratos-ba-1",
   "la": -34.6037,
   "lo": -58.3816,
-  "x": "48 barrios por destapar, 363 lugares y dos historias por capítulos.",
+  "x": "48 barrios por destapar, 363 lugares y 26 historias por capítulos.",
   "archivos": [
    {
     "n": "ciudad.json",
-    "b": 12857,
-    "v": "c3df3f9f"
+    "b": 167004,
+    "v": "bec6b748"
    },
    {
     "n": "barrios.json",
@@ -34,8 +34,8 @@
     "v": "f0ede8a1"
    }
   ],
-  "b": 523076,
-  "v": "c2d4d49f",
+  "b": 677223,
+  "v": "b5adc174",
   "caja": [
    -34.7053,
    -58.5315,
