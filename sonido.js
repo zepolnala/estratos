@@ -32,6 +32,7 @@ const suena=(()=>{
   acerca(){nota(587,0);nota(880,.2)},
   cerdas(){ruido(.13,2600,.22,0,'bandpass')},
   brillo(){[784,988,1175,1568].forEach((f,i)=>nota(f,i*.09,.13,.9))},
+  rompe(){ruido(.12,2600,.5,.55);ruido(.9,900,.7,.75);ruido(.7,420,.6,.95);[0,.1,.2,.32].forEach((e,i)=>tono(130-i*16,46,.34,.3,.8+e));[523,659,784,1047].forEach((f,i)=>nota(f,1.6+i*.12))},
   sello(){tono(110,42,.3,.8,.42);ruido(.09,3000,.6,.42);[523,659,784].forEach((f,i)=>nota(f,.7+i*.13))},
   pulso(t){tono(70+t*40,48,.16,.35);tono(62+t*40,45,.14,.22,.17)},
   cierre(){[392,494,587,784].forEach((f,i)=>nota(f,i*.24,.17,1.3))}

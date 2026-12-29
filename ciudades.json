@@ -6,12 +6,12 @@
   "clave": "estratos-ba-1",
   "la": -34.6037,
   "lo": -58.3816,
-  "x": "48 barrios, 363 lugares con su historia y un misterio en San Telmo.",
+  "x": "48 barrios por destapar, 363 lugares y dos historias por capítulos.",
   "archivos": [
    {
     "n": "ciudad.json",
-    "b": 5998,
-    "v": "a3ae3bc3"
+    "b": 12857,
+    "v": "c3df3f9f"
    },
    {
     "n": "barrios.json",
@@ -34,8 +34,8 @@
     "v": "f0ede8a1"
    }
   ],
-  "b": 516217,
-  "v": "788a9d99",
+  "b": 523076,
+  "v": "c2d4d49f",
   "caja": [
    -34.7053,
    -58.5315,

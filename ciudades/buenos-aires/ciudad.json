@@ -125,6 +125,141 @@
     ],
     "relato": "Al pie de la barranca, la última página: «Tomás, me quedé a cuidar a los que no podían irse. Vuelve cuando llegue el frío, que dicen que se lleva la fiebre. Te espero donde empezó todo»."
    }
-  ]
- }
+  ],
+  "id": "arroyo",
+  "intro": "La fiebre amarilla vacía San Telmo y todos huyen al norte. Clara se queda, y le deja a su hermano una sola instrucción: que siga el arroyo."
+ },
+ "historias": [
+  {
+   "id": "copa",
+   "t": "La copa que nadie quiso",
+   "lugar": "Florida, 1946",
+   "intro": "En 1841 hicieron una copa de plata para la reina Victoria. Ella eligió otra. Un siglo después, en la calle Florida, alguien pregunta por la que sobró.",
+   "cierre": "La copa ya tiene dueño",
+   "final": "Nadie la quiso, y al final hubo que ganarla.",
+   "nota": "Inés y su búsqueda son inventadas. Los lugares y las fechas, no.",
+   "lugares": [
+    {
+     "id": "copa-escasany",
+     "t": "El reloj",
+     "n": "Casa Escasany",
+     "la": -34.60811,
+     "lo": -58.37506,
+     "pista": "Busca un reloj en lo alto de la esquina de Rivadavia y Perú.",
+     "abre": "Suena un reloj. Inés acaba de encontrar algo.",
+     "p": [
+      "Buenos Aires, 1946. Inés lustra plata en un taller y hoy, en un libro viejo, encontró una línea sin cerrar: «Copa de 1841, rechazada por la reina. Pendiente».",
+      "El reloj de Escasany da la hora y los altavoces tocan la melodía de Westminster. Como en Londres, piensa Inés. Como en la ciudad de la copa.",
+      "Junto a la línea hay una dirección: Florida 36. Está ahí nomás."
+     ],
+     "hecho": "Escasany fue una de las grandes joyerías del país, y en los años cuarenta su reloj tocaba la melodía de Westminster por altavoces. En la ochava se lee la fecha de apertura: 20 de julio de 1892.",
+     "fuente": [
+      "Wikipedia, Casa Escasany",
+      "https://es.wikipedia.org/wiki/Casa_Escasany"
+     ],
+     "foto": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Per%C3%BA_y_Rivadavia_esq_SO.jpg/960px-Per%C3%BA_y_Rivadavia_esq_SO.jpg",
+      "El reloj de Escasany, en 2008. Foto: Roberto Fiadone, CC BY 2.0",
+      "https://commons.wikimedia.org/wiki/File:Per%C3%BA_y_Rivadavia_esq_SO.jpg"
+     ]
+    },
+    {
+     "id": "copa-mappin",
+     "t": "La vitrina",
+     "n": "Mappin & Webb",
+     "la": -34.60761,
+     "lo": -58.37511,
+     "pista": "Cruza Rivadavia y sigue por Florida hasta el 36. Es una fachada de 1911.",
+     "abre": "Detrás del vidrio falta algo.",
+     "p": [
+      "El empleado de Mappin & Webb abre una vitrina vacía. «Estuvo aquí años. Una copa hecha para una reina, y la reina prefirió otra».",
+      "«¿Y ahora dónde está?», pregunta Inés.",
+      "Él mira hacia la puerta y baja la voz. «Pregunte en la galería, más arriba. El portero lo sabe todo»."
+     ],
+     "hecho": "La copa existió. La hizo William Bellchambers en 1841 para que la reina Victoria la entregara a un club de vela. Ella eligió otro modelo, y esta terminó en la sucursal de la calle Florida.",
+     "fuente": [
+      "Wikipedia, Casa Mappin & Webb",
+      "https://es.wikipedia.org/wiki/Casa_Mappin_%26_Webb"
+     ],
+     "foto": [
+      "https://upload.wikimedia.org/wikipedia/commons/5/50/Mappin_%26_Webb_buenos_aires.JPG",
+      "Mappin & Webb en la década de 1910. Autor desconocido, dominio público",
+      "https://commons.wikimedia.org/wiki/File:Mappin_%26_Webb_buenos_aires.JPG"
+     ]
+    },
+    {
+     "id": "copa-guemes",
+     "t": "El pasaje",
+     "n": "Galería Güemes",
+     "la": -34.60613,
+     "lo": -58.37495,
+     "pista": "Sigue por Florida hasta el 165. La entrada es moderna y engaña: detrás hay un pasaje de 1915.",
+     "abre": "Alguien dejó una nota para Inés en la portería.",
+     "p": [
+      "Inés entra en la galería. El portero la mira como si la esperara.",
+      "«¿Viene por la copa? Suba al sexto y no haga ruido. Ahí vivía un aviador que escribía de noche».",
+      "Arriba no hay nadie. Solo un papel doblado y, dentro, el dibujo de una cúpula."
+     ],
+     "hecho": "Antoine de Saint-Exupéry vivió en el sexto piso y escribió aquí Vuelo nocturno. El pasaje mide 116 metros y une Florida con San Martín.",
+     "fuente": [
+      "Wikipedia, Galería Güemes",
+      "https://es.wikipedia.org/wiki/Galer%C3%ADa_G%C3%BCemes"
+     ],
+     "foto": [
+      "https://upload.wikimedia.org/wikipedia/commons/8/85/Galer%C3%ADa_G%C3%BCemes_1916.JPG",
+      "La Galería Güemes hacia 1915. Autor desconocido, dominio público",
+      "https://commons.wikimedia.org/wiki/File:Galer%C3%ADa_G%C3%BCemes_1916.JPG"
+     ]
+    },
+    {
+     "id": "copa-pacifico",
+     "t": "La cúpula",
+     "n": "Galerías Pacífico",
+     "la": -34.59912,
+     "lo": -58.37479,
+     "pista": "Sigue por Florida, casi hasta Córdoba. Entra y camina hasta donde se cruzan los pasajes.",
+     "abre": "Mira hacia arriba. Alguien está pintando.",
+     "p": [
+      "Bajo la cúpula huele a pintura fresca. Cinco pintores trabajan en los andamios, y uno baja a mirar el papel de Inés.",
+      "«Esa copa no la fundieron. La compraron».",
+      "«¿Quién?» El pintor se limpia las manos y señala hacia la calle. «Eso, en Harrods. Allí nadie olvida una compra»."
+     ],
+     "hecho": "Berni, Castagnino, Colmeiro, Spilimbergo y Urruchúa pintaron los murales de la cúpula entre 1945 y 1947. Años después, durante la dictadura, el edificio también se usó como centro de detención.",
+     "fuente": [
+      "Wikipedia, Galerías Pacífico",
+      "https://es.wikipedia.org/wiki/Galer%C3%ADas_Pac%C3%ADfico_(edificio)"
+     ],
+     "foto": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Galerias_DSC-0514.JPG/960px-Galerias_DSC-0514.JPG",
+      "Galerías Pacífico en 2008. Foto: Silvinarossello, CC BY-SA 3.0",
+      "https://commons.wikimedia.org/wiki/File:Galerias_DSC-0514.JPG"
+     ]
+    },
+    {
+     "id": "copa-harrods",
+     "t": "La puerta cerrada",
+     "n": "Harrods",
+     "la": -34.59833,
+     "lo": -58.37444,
+     "pista": "Cruza Córdoba. Harrods está a tu derecha, en Florida 877. Míralo desde la vereda.",
+     "abre": "Es el último. Inés ya sabe a quién preguntar.",
+     "p": [
+      "Una vendedora le alcanza a Inés un recorte de 1940. La copa que nadie quiso se compró para premiar un torneo de golf.",
+      "Inés se ríe. Casi cien años esperando a una reina, y acabó en manos de quien supiera ganarla.",
+      "Vuelve al taller, abre el libro y, junto a «pendiente», escribe una sola palabra: «Entregada»."
+     ],
+     "hecho": "La copa se compró en 1940 para la Copa Los Andes, de golf. Harrods abrió aquí en 1914 y cerró en 1998.",
+     "fuente": [
+      "Wikipedia, Harrods de Buenos Aires",
+      "https://es.wikipedia.org/wiki/Harrods_Buenos_Aires"
+     ],
+     "foto": [
+      "https://upload.wikimedia.org/wikipedia/commons/5/53/Harrods_during_Tango_Festival_Buenos_Aires.jpg",
+      "Harrods en 2008. Foto: TangOblivion, CC BY 2.0",
+      "https://commons.wikimedia.org/wiki/File:Harrods_during_Tango_Festival_Buenos_Aires.jpg"
+     ]
+    }
+   ]
+  }
+ ]
 }
