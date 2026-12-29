@@ -154,22 +154,41 @@ function pinta(){
 async function resumen(p){
  if(p.tx)return p;
  if(p.id<0||(guia(p)&&!navigator.onLine)){const w=guia(p);if(p.id<0)p.tx=w?.t||'';p.url='https://es.wikipedia.org/wiki/'+encodeURIComponent((w?.a||p.t).replace(/ /g,'_'));return p}
- let d;try{d=await api(WP,{action:'query',pageids:p.id,prop:'extracts|pageimages|info',exintro:1,explaintext:1,exsentences:5,piprop:'thumbnail',pithumbsize:800,inprop:'url'})}catch(e){const w=guia(p);if(!w)throw e;p.url='https://es.wikipedia.org/wiki/'+encodeURIComponent((w.a||p.t).replace(/ /g,'_'));return p}
- const q=d.query.pages[p.id];p.tx=q.extract||'';p.img=/\.svg/i.test(q.thumbnail?.source||'')?'':q.thumbnail?.source;p.url=q.fullurl;return p;
+ let d;try{d=await api(WP,{action:'query',pageids:p.id,prop:'extracts|pageimages|info',exintro:1,explaintext:1,exsentences:5,piprop:'thumbnail|name',pithumbsize:800,inprop:'url'})}catch(e){const w=guia(p);if(!w)throw e;p.url='https://es.wikipedia.org/wiki/'+encodeURIComponent((w.a||p.t).replace(/ /g,'_'));return p}
+ const q=d.query.pages[p.id];p.tx=q.extract||'';p.img=/\.svg/i.test(q.thumbnail?.source||'')?'':q.thumbnail?.source;p.portada=p.img&&q.pageimage;p.url=q.fullurl;return p;
 }
+const hoyAnio=new Date().getFullYear();
 /* el 30-12-1899 es la fecha vacía de muchas cámaras y programas: no cuenta */
 const anio=s=>{const m=String(s||'').replace(/\b1899\D12\D3[01]\b/g,'').match(/\b(1[5-9]\d\d|20[0-2]\d)\b/);return m?+m[1]:null};
+/* Commons busca también en las descripciones y en el archivo de origen: la foto es del lugar si lo dice su título */
+const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const GENERICAS=new Set('de del la las los el y e en al a san santa santo nuestra senora general gral doctor dr plaza plazoleta parque paseo iglesia basilica parroquia catedral convento capilla estacion estadio teatro cine cafe bar hotel palacio casa edificio torre museo biblioteca archivo escuela colegio facultad universidad hospital mercado puente monumento cementerio jardin avenida calle pasaje club centro cultural nacional municipal argentino argentina buenos aires ciudad antiguo antigua nuevo nueva viejo vieja salta bariloche'.split(' '));
+const esDe=(titulo,nom)=>{const t=` ${llano(titulo)} `,n=llano(nom),c=n.split(' ').filter(x=>x.length>2&&!GENERICAS.has(x));return t.includes(` ${n} `)||c.some(x=>t.includes(` ${x} `))};
+const META={prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:800,iiextmetadatafilter:'DateTimeOriginal|Artist|LicenseShortName'};
+function fichaFoto(f){
+ const i=f.imageinfo?.[0];if(!i)return null;const m=i.extmetadata||{},v=x=>typeof m[x]?.value==='string'?m[x].value.replace(/<[^>]+>/g,'').trim():'';
+ const lic=v('LicenseShortName'),fecha=v('DateTimeOriginal'),delTitulo=anio(f.title);
+ // el año del título puede ser el del hecho y no el de la foto: solo vale si no hay fecha y la foto ya es de dominio público
+ const a=anio(fecha)||(!fecha&&(delTitulo>hoyAnio-VIEJA||/public domain|dominio p|pdm|cc0/i.test(lic))?delTitulo:null);
+ return {a,n:f.title,src:i.thumburl,url:i.descriptionurl,autor:v('Artist'),lic};
+}
+/* «Hoy» solo enseña fotos de hoy. La portada de Wikipedia a menudo es antigua: entonces baja a su capa */
+const VIEJA=40,RECIENTE=30;
 async function antiguas(p){
  if(p.fotos)return p.fotos;
  if(p.id<0)return p.fotos=[];
- const nom=p.t.replace(/\s*\(.*\)\s*/,'').trim();p.sinRed=false;
+ const nom=p.t.replace(/\s*\(.*\)\s*/,'').trim(),esFoto=f=>/\.(jpe?g|png|tiff?|webp)$/i.test(f.title);p.sinRed=false;
  try{
-  const d=await api(CM,{action:'query',generator:'search',gsrsearch:`"${nom}" ${C.n}`,gsrnamespace:6,gsrlimit:50,prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:800,iiextmetadatafilter:'DateTimeOriginal|Artist|LicenseShortName'});
-  const hoy=new Date().getFullYear();
-  const f=Object.values(d.query?.pages||{}).filter(f=>/\.(jpe?g|png|tiff?|webp)$/i.test(f.title)).map(f=>{const i=f.imageinfo?.[0];if(!i)return null;const m=i.extmetadata||{},v=x=>typeof m[x]?.value==='string'?m[x].value.replace(/<[^>]+>/g,'').trim():'';
-   const a=anio(v('DateTimeOriginal'))||anio(f.title);return a&&a<=hoy?{a,src:i.thumburl,url:i.descriptionurl,autor:v('Artist'),lic:v('LicenseShortName')}:null}).filter(Boolean).sort((x,y)=>x.a-y.a);
-  p.fotos=f.filter(x=>x.a<=hoy-40);
-  const n=f[f.length-1];if((!p.img||/logo|escudo|isotipo/i.test(p.img))&&n&&n.a>hoy-40){p.img=n.src;p.deHoy=n}
+  const [d,q]=await Promise.all([
+   api(CM,{action:'query',generator:'search',gsrsearch:`"${nom}" ${C.n}`,gsrnamespace:6,gsrlimit:50,...META}),
+   p.portada?api(CM,{action:'query',titles:'File:'+p.portada,...META}):null]);
+  const f=Object.values(d.query?.pages||{}).filter(x=>esFoto(x)&&esDe(x.title,nom)).map(fichaFoto).filter(x=>x?.a&&x.a<=hoyAnio);
+  const t=q&&fichaFoto(Object.values(q.query?.pages||{})[0]||{});
+  if(t?.a&&t.a<=hoyAnio-RECIENTE){if(!f.some(x=>x.url===t.url))f.push(t);p.img=''}
+  else if(t){p.deHoy=t;if(/logo|escudo|isotipo/i.test(p.img))p.img=''}
+  f.sort((x,y)=>x.a-y.a);const u=f[f.length-1];
+  if(!p.img&&u&&u.a>hoyAnio-RECIENTE){p.img=u.src;p.deHoy=u}
+  p.fotos=f.filter(x=>x.a<=hoyAnio-RECIENTE&&(x.a<=hoyAnio-VIEJA||x.url===t?.url));
  }catch(e){p.sinRed=true;return []}
  return p.fotos;
 }
@@ -178,13 +197,12 @@ async function antiguas(p){
 const TIERRA=[['#dba45c','#2b1712'],['#8a4433','#fff3e2'],['#5a332d','#fff3e2'],['#39262a','#fff3e2'],['#2a1c20','#fff3e2']];
 let capa=0,capas=[];
 const serio=p=>!!(guia(p)?.s||p.s);
-const hoyAnio=new Date().getFullYear();
-function epocas(f){ // hasta cuatro épocas, siempre con la más antigua al fondo
+function epocas(f){ // hasta cuatro épocas, cada una más vieja que la de encima, y ninguna foto más nueva que su capa
  const an=[...new Set(f.map(x=>x.a))].sort((a,b)=>b-a);let el=[];
  for(const a of an)if(!el.length||el[el.length-1]-a>=8)el.push(a);
- if(el.length&&el[el.length-1]!==an[an.length-1])el[el.length-1]=an[an.length-1];
+ if(el.length>1&&el[el.length-1]!==an[an.length-1])el[el.length-1]=an[an.length-1];
  if(el.length>4)el=[0,1,2,3].map(k=>el[Math.round(k*(el.length-1)/3)]);
- return el.map((a,k)=>({a,f:f.filter(x=>x.a===a).concat(f.filter(x=>x.a!==a&&el.every((b,j)=>j===k||Math.abs(x.a-a)<Math.abs(x.a-b)||(Math.abs(x.a-a)===Math.abs(x.a-b)&&k<j)))).slice(0,8)}));
+ return el.map((a,k)=>({a,f:f.filter(x=>x.a<=a&&(k===el.length-1||x.a>el[k+1])).sort((x,y)=>y.a-x.a).slice(0,8)}));
 }
 function ganaFoto(p,f){if(!serio(p)&&f.length&&!g.hallazgos.some(h=>h.url===f[0].url)&&!g.pend[p.id]){g.pend[p.id]={t:p.t,a:f[0].a,src:f[0].src};guarda()}}
 async function abre(p,auto){
@@ -203,7 +221,7 @@ function hoja(){
  const p=abierto,n=capas.length;
  const una=(k,tit,pista,cont)=>`<section class="t capa ${k===capa?'on':''}" style="--f:${TIERRA[k][0]};--c:${TIERRA[k][1]};--i:${k}"><button type="button" data-capa="${k}" aria-expanded="${k===capa}"><b>${tit}</b><span>${pista}</span></button><div class="c"><div>${cont}</div></div></section>`;
  const hoy=(p.img?`<img class="foto" src="${esc(p.img)}" alt="${esc(nombre(p.t))}, hoy">${p.deHoy?`<p class="src">${pieFoto(p.deHoy)}</p>`:''}`:'')+(p.intro?`<p class="tx"><b>${esc(p.intro)}</b></p>`:'')+`<p class="tx">${esc(texto(p)||(p.sinRed?'Sin conexión no puedo traer la historia de este lugar.':'Wikipedia no tiene resumen de este lugar.'))}</p>
-  <p class="src">${guia(p)?'Texto de Estratos a partir de ':'Fuente: '}${guia(p)?.u?`<a href="${esc(guia(p).u[1])}" target="_blank" rel="noopener">${esc(guia(p).u[0])}</a>`:`<a href="${esc(p.url||'https://es.wikipedia.org')}" target="_blank" rel="noopener">Wikipedia, ${esc(guia(p)?.a||p.fuente||p.t)}</a>`}${p.calle?'. El nombre de la calle, de OpenStreetMap.':''}</p>${n||p.calle?'':`<p class="src">${p.sinRed?'Las fotos necesitan conexión. Vuelve a abrir este lugar cuando la tengas.':'Debajo no encontré fotos antiguas todavía.'}</p>`}`;
+  <p class="src">${guia(p)?'Texto de Estratos a partir de ':'Fuente: '}${guia(p)?.u?`<a href="${esc(guia(p).u[1])}" target="_blank" rel="noopener">${esc(guia(p).u[0])}</a>`:`<a href="${esc(p.url||'https://es.wikipedia.org')}" target="_blank" rel="noopener">Wikipedia, ${esc(guia(p)?.a||p.fuente||p.t)}</a>`}${p.calle?'. El nombre de la calle, de OpenStreetMap.':''}</p>${!p.img&&n?'<p class="src">No tengo una foto actual de este lugar. Las que hay están debajo.</p>':''}${n||p.calle?'':`<p class="src">${p.sinRed?'Las fotos necesitan conexión. Vuelve a abrir este lugar cuando la tengas.':'Debajo no encontré fotos antiguas todavía.'}</p>`}`;
  $('h-c').innerHTML=cieloDe(p)+una(0,'Hoy',n&&!serio(p)?'Hay más debajo':'',hoy)+capas.map((c,j)=>{
   const fondo=j===n-1,sucia=fondo&&g.pend[p.id]&&!mia(p);
   return una(j+1,c.a,`hace ${hoyAnio-c.a} años`,`<div class="fotos">${(sucia?c.f.filter(x=>x.url===p.fotos[0].url):c.f).map(x=>`<figure>${sucia?'<div class="tapa libre">':''}<img class="foto" src="${esc(x.src)}" alt="Foto de ${x.a}" loading="lazy">${sucia?'<canvas></canvas><img class="pincel" src="arte/pincel.webp" alt=""></div>':''}<figcaption>${x.a!==c.a?`<b>${x.a}</b> · `:''}${pieFoto(x)}</figcaption></figure>`).join('')}</div>${fondo&&!serio(p)&&!mia(p)?`<p class="src" id="h-n">${sucia?'Está tapada de tierra. Pásale el pincel con el dedo.':'Ve hasta allí y esta foto será tuya.'}</p>`:''}`)}).join('')+'<div style="height:40px"></div>';
