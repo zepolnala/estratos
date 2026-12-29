@@ -617,8 +617,8 @@ function para(){
   momento({arte:`<div class="recuerdo">${dibujo(d)}</div>`,t:'Tu recuerdo de hoy',x:`Caminaste ${km(s.m)} y escuchaste ${n===1?'1 lugar':n+' lugares'}.`,b:'Guardarlo',son:'cierre'});
  }else guarda();
 }
-const alPaso=p=>{
-  recibe(p);const q=gps;if(!q||q.viejo)return;
+const alPaso=p=>{recibe(p);pisa()},pisa=()=>{
+  const q=gps;if(!q||q.viejo)return;
   if(barrios.length&&!barrioEn(q.la,q.lo)){const l=lejos();if(l.m>3000+q.p){para();ponNombre();chip(`Estás a ${km(l.m)} de ${C.n}. Cuando llegues, toca «Empezar a caminar» y te voy contando.`);return}}
   if(!acompanando){arranca();mapa.setView([q.la,q.lo],zIni())}g.ubi=true;
   if(q.p>100){precis=q.p;ponNombre();cartel();return} // con tanto margen no se cuenta nada: podría ser otra cuadra
@@ -631,6 +631,7 @@ $('ir').addEventListener('click',()=>{
  if(!GEO){chip('Este navegador no da la ubicación.');return}
  chip('Buscando tu posición…');dejaMirar();
  reloj=GEO.watchPosition(alPaso,sinPaso,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+ if(gps&&!gps.viejo&&Date.now()-gps.t<20000)pisa(); // si ya sé dónde estás, no te hago esperar
  despierta();
 });
 $('cerca').addEventListener('click',()=>{
