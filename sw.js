@@ -1,5 +1,5 @@
 /* Guarda la app para que abra sin conexión. Las ciudades las descarga y las guarda la página. V y BASE los pone hacer.js */
-const V='077b5ea3';
+const V='7d2f9cc2';
 const BASE=["./","estilo.css?v=fe5e0c05","sonido.js?v=6f752a7f","lib/leaflet.css","lib/leaflet.js","lib/letra-400-latin-ext.woff2","lib/letra-400-latin.woff2","lib/letra-400i-latin-ext.woff2","lib/letra-400i-latin.woff2","lib/letra-500-latin-ext.woff2","lib/letra-500-latin.woff2","lib/letra-700-latin-ext.woff2","lib/letra-700-latin.woff2","lib/letra-800-latin-ext.woff2","lib/letra-800-latin.woff2","lib/letra.css","arte/botas.webp","arte/brujula.webp","arte/cabildo.webp","arte/cafe.webp","arte/carta.webp","arte/casas.webp","arte/cementerio.webp","arte/ciudad.webp","arte/escuela.webp","arte/estacion.webp","arte/estadio.webp","arte/grano.webp","arte/hospital.webp","arte/iglesia.webp","arte/mercado.webp","arte/moneda.webp","arte/monumento.webp","arte/museo.webp","arte/pala.webp","arte/palacio.webp","arte/pampa.webp","arte/parque.webp","arte/pincel.webp","arte/plaza.webp","arte/puente.webp","arte/teatro.webp","arte/tierra.webp"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const k=await caches.open('app-'+V);

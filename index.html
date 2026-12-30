@@ -783,7 +783,7 @@ function ajustes(){
  <label class="ajuste" style="border:0">Hablarme al llegar a un lugar mientras camino. Fuera de eso, la voz solo suena si tocas Escuchar<input type="checkbox" id="a-voz" ${g.voz?'checked':''}></label>
  <label class="ajuste">Sonidos<input type="checkbox" id="a-son" ${g.son!==false?'checked':''}></label>
  <label class="ajuste">Modo casa: tocar el mapa en vez del GPS, para probar sin salir<input type="checkbox" id="a-casa" ${g.casa?'checked':''}></label>
- <h3 style="margin-top:26px">Tus ciudades</h3>${A.cat.filter(x=>A.bajadas[x.id]).map(x=>`<div class="ajuste"><span><b>${esc(x.n)}</b><br>${peso(x.b)} en este teléfono</span><button class="btn sec" type="button" data-quita="${esc(x.id)}">Quitar</button></div>${filaFotos(x)}`).join('')}<p class="src">Al quitar una ciudad se libera su espacio. Tu pasaporte se queda guardado.</p><button class="btn sec ancho" type="button" data-otras="1">Ver todas las ciudades</button>
+ <h3 style="margin-top:26px">Tus ciudades</h3>${A.cat.filter(x=>A.bajadas[x.id]).map(x=>`<div class="ajuste"><span><b>${esc(conPais(x))}</b><br>${peso(x.b)} en este teléfono</span><button class="btn sec" type="button" data-quita="${esc(x.id)}">Quitar</button></div>${filaFotos(x)}`).join('')}<p class="src">Al quitar una ciudad se libera su espacio. Tu pasaporte se queda guardado.</p><button class="btn sec ancho" type="button" data-otras="1">Ver todas las ciudades</button>
  <h3 style="margin-top:26px">Empezar de cero</h3><div class="ajuste" style="border:0"><span>Borra piezas, fotos y paseos de ${esc(C.n)}</span><button class="btn sec" type="button" id="a-cero">Borrar</button></div>
  <p class="src" style="margin-top:18px">Mapa © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Historias: <a href="https://es.wikipedia.org">Wikipedia</a> (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, cada una con su autor y licencia. ${C?.fuentes||''} Bosquejo de prueba: los datos se guardan solo en este teléfono.</p></div>`;
 }
@@ -878,6 +878,8 @@ let ultPaso='',ultH='';
 /* las ciudades: la app no trae ninguna; se descarga la que toca y se queda en el teléfono */
 let elegida=null,trayendo=null,avance=0,falloCiu='';
 const peso=b=>b<1e5?`${Math.max(1,Math.round(b/1000))} kB`:`${(b/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})} MB`;
+/* hay ciudades que se llaman igual: con el país no se confunden */
+const conPais=c=>A.cat.some(o=>o.id!==c.id&&o.n===c.n)?`${c.n}, ${c.pais}`:c.n;
 const rutaDe=(c,f)=>`ciudades/${c.id}/${f.n}?v=${f.v}`,cajon=(id,v)=>`ciudad-${id}-${v}`;
 const enCaja=(c,p)=>p.la>=c.caja[0]&&p.lo>=c.caja[1]&&p.la<=c.caja[2]&&p.lo<=c.caja[3];
 const ciudadDe=p=>A.cat.find(c=>enCaja(c,p));
@@ -948,7 +950,7 @@ function filaFotos(c){
  if(!c.nf)return '';
  const F=A.fotos?.[c.id],h=cuantasF(c.id),n=Math.max(F?.n||0,h)||c.nf,va=bajaF?.id===c.id;
  const [t,b,k]=va?[`Bajando las fotos, <span id="f-n">${Math.floor(h/n*100)} %</span>`,'Parar','para']:h>=n?[`${n===1?'Su foto':`Sus ${n} fotos`} sin conexión, ${peso(pesoF(c.id))}`,'Quitar','quita']:h?[`${h} de ${n} fotos guardadas`,'Seguir','baja']:[`Ver ${n===1?'su foto':`sus ${n} fotos`} sin conexión, unos ${peso(c.bf)}`,'Bajar','baja'];
- return `<div class="ajuste" style="border:0;padding-top:0"><span>${t}</span><button class="btn sec" type="button" data-fotos="${k}" data-id="${esc(c.id)}" aria-label="${b} fotos de ${esc(c.n)}">${b}</button></div>`;
+ return `<div class="ajuste" style="border:0;padding-top:0"><span>${t}</span><button class="btn sec" type="button" data-fotos="${k}" data-id="${esc(c.id)}" aria-label="${b} fotos de ${esc(conPais(c))}">${b}</button></div>`;
 }
 async function ajustaFotos(k,id){
  if(k==='para')return bajaF?.c.abort();
@@ -1003,7 +1005,7 @@ let seguro='';
 async function quita(c){
  if(seguro!==c.id){seguro=c.id;const q=document.querySelector(`[data-quita="${c.id}"]`);if(q)q.textContent='¿Seguro?';setTimeout(()=>{seguro='';if(q?.isConnected)q.textContent='Quitar'},4000);return}
  seguro='';if(acompanando)para();calla();if(bajaF?.id===c.id)bajaF.c.abort();await limpiaCajones(c.id);await tiraFotos(c.id);delete A.bajadas[c.id];
- if(A.ciudad===c.id){A.ciudad=Object.keys(A.bajadas)[0]||null;guarda();location.reload()}else{guarda();ajustes();aviso(`${c.n} ya no ocupa sitio.`)}
+ if(A.ciudad===c.id){A.ciudad=Object.keys(A.bajadas)[0]||null;guarda();location.reload()}else{guarda();ajustes();aviso(`${conPais(c)} ya no ocupa sitio.`)}
 }
 async function empieza(){
  const cat=fetch('ciudades.json',{cache:'no-cache',signal:AbortSignal.timeout?.(10000)}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{A.cat=d;pon('estratos-app',A);return true}).catch(()=>false);
@@ -1039,9 +1041,9 @@ function pintaCiudad(){
  }
  if(!elegida)return `<div class="cielo"><small>Un momento</small><h2>Buscando dónde estás…</h2><img class="arte" src="arte/ciudad.webp" alt=""></div>`;
  const c=elegida,d=aCiudad(c),p=lee(c.clave);
- return `<div class="cielo"><small>${d===null?esc(c.pais):d<30000?'Tienes cerca':`La más cercana está a ${km(d)}`}</small><h2>${esc(c.n)}</h2><p>${esc(c.x)}${p&&Object.keys(p.barrios||{}).length?' Tu pasaporte sigue guardado.':''}</p><img class="arte" src="${esc(c.arte||'arte/ciudad.webp')}" alt=""></div>`
+ return `<div class="cielo"><small>${d===null?esc(c.pais):d<30000?'Tienes cerca':`La más cercana está a ${km(d)}`}</small><h2>${esc(d===null?c.n:conPais(c))}</h2><p>${esc(c.x)}${p&&Object.keys(p.barrios||{}).length?' Tu pasaporte sigue guardado.':''}</p><img class="arte" src="${esc(c.arte||'arte/ciudad.webp')}" alt=""></div>`
  +(trayendo?conBarra(`<b style="font-size:26px">Descargando, <span id="baja-n">${Math.floor(avance*100)} %</span></b><div class="baja"><i style="width:${avance*100}%"></i></div>${quiereF?'Unos '+peso(c.b+c.bf):peso(c.b)}. No cierres la app hasta que termine.`)+`<div class="ops"><button class="t op" type="button" data-i="parar" style="--f:var(--barro)"><b>Cancelar</b><span>Puedes seguir más tarde</span></button></div>`
- :(falloCiu?conBarra(esc(falloCiu)):'')+capasOp([op('bajar',falloCiu?'Volver a intentarlo':`Descargar ${esc(c.n)}`,quiereF?`Ocupa unos ${peso(c.b+c.bf)}`:`Ocupa ${peso(c.b)}`),...(c.nf?[{...op('fotos','Incluir las fotos',`Unos ${peso(c.bf)} más, para verlas sin conexión`),s:quiereF}]:[]),...(gps?[]:[op('ubica','Usar mi ubicación','Para saber en qué ciudad estás')]),op('ciudades','Ver todas las ciudades','Por si vas a otra')])
+ :(falloCiu?conBarra(esc(falloCiu)):'')+capasOp([op('bajar',falloCiu?'Volver a intentarlo':`Descargar ${esc(conPais(c))}`,quiereF?`Ocupa unos ${peso(c.b+c.bf)}`:`Ocupa ${peso(c.b)}`),...(c.nf?[{...op('fotos','Incluir las fotos',`Unos ${peso(c.bf)} más, para verlas sin conexión`),s:quiereF}]:[]),...(gps?[]:[op('ubica','Usar mi ubicación','Para saber en qué ciudad estás')]),op('ciudades','Ver todas las ciudades','Por si vas a otra')])
  +`<div class="t nota">Las historias, la voz y tus paseos funcionan después sin conexión. ${quiereF?'Las calles del mapa la necesitan.':'Las calles del mapa y las fotos la necesitan.'}</div>`);
 }
 const km=d=>d<1000?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).toLocaleString('es-AR',{maximumFractionDigits:d<10000?1:0})} km`;
