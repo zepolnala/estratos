@@ -58,7 +58,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* dentro de la app de iPhone o Android: las pantallas van en la app y las ciudades las guarda el teléfono */
 const DENTRO=!!window.estratosDentro;
 const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
-const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'}),{signal:AbortSignal.timeout?.(12000)}).then(r=>r.json());
+const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'}),{signal:AbortSignal.timeout?.(12000)}).then(r=>r.json()).then(j=>{if(j.error)throw Error(j.error.code);return j}); // «ocupado» llega con un 200: es un fallo, no una respuesta vacía
 const CERO=()=>({rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,mis:{},misOn:false,calles:{},pend:{},paseos:[],plan:null,capas:{},capNo:{}});
 /* A es la app (qué ciudades tienes y tus ajustes); g, lo que llevas hecho en la ciudad abierta */
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
@@ -212,7 +212,13 @@ const anio=s=>{const m=String(s||'').replace(/\b1899\D12\D3[01]\b/g,'').match(/\
 const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const GENERICAS=new Set('de del la las los el y e en al a san santa santo nuestra senora general gral doctor dr plaza plazoleta parque paseo iglesia basilica parroquia catedral convento capilla estacion estadio teatro cine cafe bar hotel palacio casa edificio torre museo biblioteca archivo escuela colegio facultad universidad hospital mercado puente monumento cementerio jardin avenida calle pasaje club centro cultural nacional municipal argentino argentina buenos aires ciudad antiguo antigua nuevo nueva viejo vieja salta bariloche'.split(' '));
 const esDe=(titulo,nom)=>{const t=` ${llano(titulo)} `,n=llano(nom),c=n.split(' ').filter(x=>x.length>2&&!GENERICAS.has(x));return t.includes(` ${n} `)||c.some(x=>t.includes(` ${x} `))};
-const META={prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:800,iiextmetadatafilter:'DateTimeOriginal|Artist|LicenseShortName'};
+const META={prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:800,iiextmetadatafilter:'DateTimeOriginal|Artist|LicenseShortName|Categories|ImageDescription|GPSLatitude|GPSLongitude'};
+/* hay muchas ermitas de Santa Lucía: la foto tiene que ser de esta. Con coordenadas, a menos de 1,5 km; sin ellas, tiene que nombrar la ciudad, y no vale si lo que nombra es la provincia o la región */
+const esDeAqui=(f,p)=>{
+ const m=f.imageinfo?.[0]?.extmetadata||{},v=x=>String(m[x]?.value??'').replace(/<[^>]+>/g,' '),la=parseFloat(v('GPSLatitude')),lo=parseFloat(v('GPSLongitude')),c=llano(C.n);
+ if(la&&lo)return dist(p.la,p.lo,la,lo)<1500;
+ return ` ${llano(f.title+' '+v('Categories')+' '+v('ImageDescription'))} `.replace(RegExp(`(provincia|province|comunidad|comunitat|community|region|land) (de|of) ${c}|${c} (provincia|province)`,'g'),' ').includes(` ${c} `);
+};
 function fichaFoto(f){
  const i=f.imageinfo?.[0];if(!i)return null;const m=i.extmetadata||{},v=x=>typeof m[x]?.value==='string'?m[x].value.replace(/<[^>]+>/g,'').trim():'';
  const lic=v('LicenseShortName'),fecha=v('DateTimeOriginal'),delTitulo=anio(f.title);
@@ -232,7 +238,7 @@ async function antiguas(p){
   const [d,q]=await Promise.all([
    suyas.length?{}:api(CM,{action:'query',generator:'search',gsrsearch:`"${nom}" ${C.n}`,gsrnamespace:6,gsrlimit:50,...META}),
    p.portada?api(CM,{action:'query',titles:'File:'+p.portada,...META}):null]);
-  const f=Object.values(d.query?.pages||{}).filter(x=>esFoto(x)&&esDe(x.title,nom)).map(fichaFoto).filter(x=>x?.a&&x.a<=hoyAnio);
+  const f=Object.values(d.query?.pages||{}).filter(x=>esFoto(x)&&esDe(x.title,nom)&&esDeAqui(x,p)).map(fichaFoto).filter(x=>x?.a&&x.a<=hoyAnio);
   const t=q&&fichaFoto(Object.values(q.query?.pages||{})[0]||{});
   if(t?.a&&t.a<=hoyAnio-RECIENTE){if(!f.some(x=>x.url===t.url))f.push(t);p.img=''}
   else if(t){p.deHoy=t;if(/logo|escudo|isotipo/i.test(p.img))p.img=''}
