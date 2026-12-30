@@ -151,6 +151,13 @@ nav [aria-selected=true] svg{transform:translateY(-2px) scale(1.12)}
 .capa.abre .foto{animation:abre .7s var(--cae)}
 figcaption,.src{font-size:15px;line-height:1.3;margin:7px 0 4px}
 .tx{font-size:19px;line-height:1.4;margin:12px 0 10px!important}
+.sub{font-size:22px;font-weight:800;line-height:1.15;margin:22px 0 6px}
+.lista{margin:0;padding:0;list-style:none;font-size:18px;line-height:1.4}
+.lista li{padding:9px 0;border-top:1px solid #0002}
+.lista li:first-child{border:0;padding-top:2px}
+.visita{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:18px;line-height:1.35}
+.visita dt{font-weight:800}.visita dd{margin:0}
+.otros{display:flex;flex-wrap:wrap;gap:9px;margin:4px 0 8px}
 .tapa{position:relative}
 .tapa canvas{position:absolute;inset:0;width:100%;height:236px;border-radius:10px;touch-action:none;cursor:none;transition:opacity .7s}
 .tapa .pincel{position:absolute;width:74px;left:0;top:0;pointer-events:none;filter:drop-shadow(0 6px 6px #0006);transform-origin:50% 95%}
