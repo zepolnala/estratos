@@ -119,7 +119,12 @@ nav [aria-selected=true] svg{transform:translateY(-2px) scale(1.12)}
 .pto::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--crema);border:4px solid var(--barro);box-shadow:0 2px 4px #0005}
 .pto.f::after{width:24px;height:24px}
 .pto.y::after{background:var(--barro);border-color:var(--crema)}
+.pto.v::after,.pto.v.f::after{width:32px;height:32px;box-sizing:border-box;border:3px solid var(--crema);background:var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3e2' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center/20px no-repeat}
 .num{width:42px;height:39px;border:3px solid var(--crema)}
+.leaflet-marker-icon .num.ya{font-size:0;background:var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3e2' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center/24px no-repeat}
+.fui{display:inline-flex;align-items:center;gap:9px;min-height:44px;border:0;background:none;color:var(--tinta);font:inherit;font-size:17px;font-weight:700;padding:0;cursor:pointer;position:relative;z-index:1}
+.fui::before{content:"";width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid var(--tinta)}
+.fui[aria-pressed=true]::before{border-color:var(--verde);background:var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3e2' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center/18px no-repeat}
 .num.nace{animation:brota .4s var(--cae)}
 .yo{width:26px;height:26px;border-radius:50%;background:#1f6f8b;border:4px solid #fff;box-shadow:0 2px 6px #0006;position:relative}
 .yo::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:4px solid #1f6f8b;animation:late var(--v,2.6s) ease-out infinite}
