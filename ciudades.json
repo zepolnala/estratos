@@ -803,5 +803,632 @@
    39.8705,
    -4.002
   ]
+ },
+ {
+  "id": "cordoba-espana",
+  "n": "Córdoba",
+  "pais": "España",
+  "clave": "estratos-cordoba-espana-1",
+  "la": 37.8845,
+  "lo": -4.7796,
+  "arte": "ciudades/cordoba-espana/portada.webp",
+  "x": "11 zonas, 67 lugares y 4 historias por capítulos, de la Mezquita a Medina Azahara.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 41989,
+    "v": "c8f08410"
+   },
+   {
+    "n": "barrios.json",
+    "b": 5122,
+    "v": "4cbf7bad"
+   },
+   {
+    "n": "guia.json",
+    "b": 37780,
+    "v": "2528c30c"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5067,
+    "v": "468d3824"
+   },
+   {
+    "n": "fichas.json",
+    "b": 102629,
+    "v": "c7321972"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 13708,
+    "v": "2691dd3c"
+   },
+   {
+    "n": "portada.webp",
+    "b": 56612,
+    "v": "b16dfab9"
+   }
+  ],
+  "b": 262907,
+  "v": "0b29fbc6",
+  "nf": 42,
+  "bf": 10207004,
+  "caja": [
+   37.8726,
+   -4.876,
+   37.8932,
+   -4.765
+  ]
+ },
+ {
+  "id": "tucuman",
+  "n": "San Miguel de Tucumán",
+  "pais": "Argentina",
+  "clave": "estratos-tucuman-1",
+  "la": -26.8303,
+  "lo": -65.2036,
+  "arte": "ciudades/tucuman/portada.webp",
+  "x": "11 zonas, 63 lugares y 4 historias por capítulos, de la Casa Histórica al cerro San Javier.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 40541,
+    "v": "f1e6a120"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1742,
+    "v": "03309743"
+   },
+   {
+    "n": "guia.json",
+    "b": 42329,
+    "v": "bb5463e1"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5385,
+    "v": "30a77160"
+   },
+   {
+    "n": "fichas.json",
+    "b": 121838,
+    "v": "f7c496cf"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 6012,
+    "v": "f9dd7235"
+   },
+   {
+    "n": "portada.webp",
+    "b": 59672,
+    "v": "0e591523"
+   }
+  ],
+  "b": 277519,
+  "v": "2ee107cb",
+  "nf": 38,
+  "bf": 9184409,
+  "caja": [
+   -26.87,
+   -65.41,
+   -26.74,
+   -65.115
+  ]
+ },
+ {
+  "id": "santiago-de-compostela",
+  "n": "Santiago de Compostela",
+  "pais": "España",
+  "clave": "estratos-santiago-de-compostela-1",
+  "la": 42.8806,
+  "lo": -8.5449,
+  "arte": "ciudades/santiago-de-compostela/portada.webp",
+  "x": "10 zonas, 64 lugares y 4 historias por capítulos, del Obradoiro al Monte do Gozo.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 41904,
+    "v": "1c5ed77a"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1571,
+    "v": "2d626e6a"
+   },
+   {
+    "n": "guia.json",
+    "b": 38082,
+    "v": "a3251a94"
+   },
+   {
+    "n": "paradas.json",
+    "b": 4918,
+    "v": "004a577a"
+   },
+   {
+    "n": "fichas.json",
+    "b": 91632,
+    "v": "8a52d464"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 5878,
+    "v": "d407c93f"
+   },
+   {
+    "n": "portada.webp",
+    "b": 58782,
+    "v": "1c9610b1"
+   }
+  ],
+  "b": 242767,
+  "v": "b4838446",
+  "nf": 33,
+  "bf": 8103779,
+  "caja": [
+   42.861,
+   -8.56,
+   42.896,
+   -8.49
+  ]
+ },
+ {
+  "id": "mar-del-plata",
+  "n": "Mar del Plata",
+  "pais": "Argentina",
+  "clave": "estratos-mar-del-plata-1",
+  "la": -38.0053,
+  "lo": -57.542,
+  "arte": "ciudades/mar-del-plata/portada.webp",
+  "x": "11 zonas, 63 lugares y 4 historias por capítulos, de la Rambla al puerto y al faro.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 38577,
+    "v": "36f95d7e"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1734,
+    "v": "c34c09e9"
+   },
+   {
+    "n": "guia.json",
+    "b": 43216,
+    "v": "985c9bea"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5422,
+    "v": "f08020e4"
+   },
+   {
+    "n": "fichas.json",
+    "b": 114794,
+    "v": "00ab5334"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 6078,
+    "v": "bb4f98ba"
+   },
+   {
+    "n": "portada.webp",
+    "b": 50084,
+    "v": "59b85591"
+   }
+  ],
+  "b": 259905,
+  "v": "94a720ba",
+  "nf": 57,
+  "bf": 9867745,
+  "caja": [
+   -38.105,
+   -57.6,
+   -37.925,
+   -57.515
+  ]
+ },
+ {
+  "id": "bilbao",
+  "n": "Bilbao",
+  "pais": "España",
+  "clave": "estratos-bilbao-1",
+  "la": 43.263,
+  "lo": -2.935,
+  "arte": "ciudades/bilbao/portada.webp",
+  "x": "8 zonas, 69 lugares y 4 historias por capítulos, de las Siete Calles al Guggenheim.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 40071,
+    "v": "844cdc37"
+   },
+   {
+    "n": "barrios.json",
+    "b": 7654,
+    "v": "ba132198"
+   },
+   {
+    "n": "guia.json",
+    "b": 36890,
+    "v": "29e75899"
+   },
+   {
+    "n": "paradas.json",
+    "b": 4864,
+    "v": "81af369b"
+   },
+   {
+    "n": "fichas.json",
+    "b": 96504,
+    "v": "4e8ade2f"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 11900,
+    "v": "b5b36be0"
+   },
+   {
+    "n": "portada.webp",
+    "b": 63176,
+    "v": "2b0335ea"
+   }
+  ],
+  "b": 261059,
+  "v": "27e7b69d",
+  "nf": 48,
+  "bf": 11456757,
+  "caja": [
+   43.2423,
+   -2.9714,
+   43.2901,
+   -2.8897
+  ]
+ },
+ {
+  "id": "san-sebastian",
+  "n": "San Sebastián",
+  "pais": "España",
+  "clave": "estratos-san-sebastian-1",
+  "la": 43.3183,
+  "lo": -1.9812,
+  "arte": "ciudades/san-sebastian/portada.webp",
+  "x": "10 zonas, 61 lugares y 4 historias por capítulos, de la Parte Vieja al Peine del Viento.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 40717,
+    "v": "5b989f81"
+   },
+   {
+    "n": "barrios.json",
+    "b": 10853,
+    "v": "7b692f16"
+   },
+   {
+    "n": "guia.json",
+    "b": 34195,
+    "v": "d95c88af"
+   },
+   {
+    "n": "paradas.json",
+    "b": 4068,
+    "v": "b85eaa34"
+   },
+   {
+    "n": "fichas.json",
+    "b": 117111,
+    "v": "b50c2550"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 12778,
+    "v": "b0e82971"
+   },
+   {
+    "n": "portada.webp",
+    "b": 67316,
+    "v": "33ebc47b"
+   }
+  ],
+  "b": 287038,
+  "v": "b0a273ac",
+  "nf": 49,
+  "bf": 11981431,
+  "caja": [
+   43.2853,
+   -2.025,
+   43.3382,
+   -1.9455
+  ]
+ },
+ {
+  "id": "salamanca",
+  "n": "Salamanca",
+  "pais": "España",
+  "clave": "estratos-salamanca-1",
+  "la": 40.965,
+  "lo": -5.664,
+  "arte": "ciudades/salamanca/portada.webp",
+  "x": "9 zonas, 74 lugares y 4 historias por capítulos, de la Plaza Mayor al puente romano.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 40489,
+    "v": "5444e8e5"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1370,
+    "v": "73ece457"
+   },
+   {
+    "n": "guia.json",
+    "b": 47681,
+    "v": "31f5b656"
+   },
+   {
+    "n": "paradas.json",
+    "b": 6091,
+    "v": "07402429"
+   },
+   {
+    "n": "fichas.json",
+    "b": 120909,
+    "v": "985a9762"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 5556,
+    "v": "3672a442"
+   },
+   {
+    "n": "portada.webp",
+    "b": 74804,
+    "v": "5e44c87e"
+   }
+  ],
+  "b": 296900,
+  "v": "fe837f82",
+  "nf": 51,
+  "bf": 12599767,
+  "caja": [
+   40.95,
+   -5.679,
+   40.977,
+   -5.645
+  ]
+ },
+ {
+  "id": "cordoba-argentina",
+  "n": "Córdoba",
+  "pais": "Argentina",
+  "clave": "estratos-cordoba-argentina-1",
+  "la": -31.4167,
+  "lo": -64.1836,
+  "arte": "ciudades/cordoba-argentina/portada.webp",
+  "x": "11 zonas, 79 lugares y 4 historias por capítulos, de la Manzana Jesuítica a la Cañada.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 39591,
+    "v": "848935c3"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1914,
+    "v": "1dc6db10"
+   },
+   {
+    "n": "guia.json",
+    "b": 45676,
+    "v": "dfe7fd36"
+   },
+   {
+    "n": "paradas.json",
+    "b": 6450,
+    "v": "c8f4f955"
+   },
+   {
+    "n": "fichas.json",
+    "b": 122476,
+    "v": "114a7cc0"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 6438,
+    "v": "9248c152"
+   },
+   {
+    "n": "portada.webp",
+    "b": 66754,
+    "v": "ba76701b"
+   }
+  ],
+  "b": 289299,
+  "v": "20616262",
+  "nf": 52,
+  "bf": 13687447,
+  "caja": [
+   -31.446,
+   -64.27,
+   -31.355,
+   -64.125
+  ]
+ },
+ {
+  "id": "segovia",
+  "n": "Segovia",
+  "pais": "España",
+  "clave": "estratos-segovia-1",
+  "la": 40.9481,
+  "lo": -4.1184,
+  "arte": "ciudades/segovia/portada.webp",
+  "x": "10 zonas, 74 lugares y 4 historias por capítulos, del Acueducto al Alcázar.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 40716,
+    "v": "c26c6e16"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1507,
+    "v": "73c07fad"
+   },
+   {
+    "n": "guia.json",
+    "b": 47382,
+    "v": "ad22dbf9"
+   },
+   {
+    "n": "paradas.json",
+    "b": 6348,
+    "v": "4d79a6c1"
+   },
+   {
+    "n": "fichas.json",
+    "b": 117392,
+    "v": "bedbcab3"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 5804,
+    "v": "6d0cee83"
+   },
+   {
+    "n": "portada.webp",
+    "b": 78906,
+    "v": "df88ac1d"
+   }
+  ],
+  "b": 298055,
+  "v": "815b664f",
+  "nf": 43,
+  "bf": 11675133,
+  "caja": [
+   40.936,
+   -4.142,
+   40.964,
+   -4.1
+  ]
+ },
+ {
+  "id": "zaragoza",
+  "n": "Zaragoza",
+  "pais": "España",
+  "clave": "estratos-zaragoza-1",
+  "la": 41.6561,
+  "lo": -0.8773,
+  "arte": "ciudades/zaragoza/portada.webp",
+  "x": "12 zonas, 77 lugares y 4 historias por capítulos, del Pilar a la Aljafería.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 43478,
+    "v": "f8f2c6ee"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1765,
+    "v": "da53ee3d"
+   },
+   {
+    "n": "guia.json",
+    "b": 40952,
+    "v": "b83879f2"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5895,
+    "v": "efd91391"
+   },
+   {
+    "n": "fichas.json",
+    "b": 118830,
+    "v": "8e63ac71"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 6250,
+    "v": "51ae8d68"
+   },
+   {
+    "n": "portada.webp",
+    "b": 75242,
+    "v": "251c4ed0"
+   }
+  ],
+  "b": 292412,
+  "v": "e53c3515",
+  "nf": 47,
+  "bf": 11091265,
+  "caja": [
+   41.62,
+   -0.93,
+   41.678,
+   -0.86
+  ]
+ },
+ {
+  "id": "cadiz",
+  "n": "Cádiz",
+  "pais": "España",
+  "clave": "estratos-cadiz-1",
+  "la": 36.5297,
+  "lo": -6.2927,
+  "arte": "ciudades/cadiz/portada.webp",
+  "x": "9 zonas, 65 lugares y 4 historias por capítulos, del Pópulo a la playa de Cortadura.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 45762,
+    "v": "0dd51400"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1404,
+    "v": "bd3b52fc"
+   },
+   {
+    "n": "guia.json",
+    "b": 35912,
+    "v": "f4113180"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5246,
+    "v": "48c383e0"
+   },
+   {
+    "n": "fichas.json",
+    "b": 131497,
+    "v": "2cc5bef6"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 5518,
+    "v": "571fa544"
+   },
+   {
+    "n": "portada.webp",
+    "b": 68898,
+    "v": "ec91f66b"
+   }
+  ],
+  "b": 294237,
+  "v": "1bf72422",
+  "nf": 43,
+  "bf": 9245488,
+  "caja": [
+   36.465,
+   -6.321,
+   36.54,
+   -6.255
+  ]
  }
 ]
