@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#bbcdd1">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="lib/letra.css">
-<link rel="stylesheet" href="estilo.css?v=651b0608">
+<link rel="stylesheet" href="estilo.css?v=4ec4e16c">
 </head>
 <body>
 <div id="app">
@@ -32,6 +32,7 @@
   <section class="vista" id="v-ajustes"><div id="ajustes"></div></section>
  </main>
  <div id="repro" role="region" aria-label="Lo que suena"><i id="r-i"></i><button class="red oro" id="r-p" type="button" aria-label="Pausar"></button><button class="que" id="r-q" type="button"><b id="r-t"></b><small id="r-s"></small></button><button class="red" id="r-r" type="button" aria-label="Repetir"><svg viewBox="0 0 24 24"><path class="l" d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button><button class="red" id="r-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path class="l" d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <div id="andar"><label><input type="checkbox" role="switch" aria-label="Hablarme al llegar a un lugar" id="n-voz"><span><b id="n-t"></b><small id="n-s"></small></span></label><button class="btn" type="button" id="n-fin">Terminar</button></div>
  <nav role="tablist">
   <button role="tab" type="button" data-v="inicio" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.2" r="1.7"/><path d="m9.5 21 2.2-6.2L9.6 12l1-4.6 3 .4 1.6 3 2.8 1M10.6 7.4 7.6 9.2 7 12.4M12 15l3 2 1 4"/></svg>Caminar</button>
   <button role="tab" type="button" data-v="mapa" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa</button>
@@ -138,7 +139,7 @@ const llega=(la,lo,p)=>{if(p>100)return null;const b=barrioEn(la,lo);return b&&!
 const cuantos=()=>`${Object.keys(g.barrios).length} de ${barrios.length} ${C.zona?'barrios':'zonas'}`;
 function donde([la,lo],p=precis){
  if(!C)return;
- const n=llega(la,lo,p);if(n){g.barrios[n.n]=new Date().toLocaleDateString('es-AR');guarda();suelo();pinta();momento(escena(n));if(acompanando)di(`Entraste en ${bonito(n.n)}.`)}
+ const n=llega(la,lo,p);if(n){g.barrios[n.n]=new Date().toLocaleDateString('es-AR');guarda();suelo();pinta();momento(escena(n))}
  ponNombre();
 }
 /* la losa se parte, cae en trozos y debajo está el barrio con su pieza */
@@ -364,7 +365,8 @@ if(DENTRO)window.atras=()=>{
  return true;
 };
 
-/* voz: frase a frase, para poder parar y seguir donde iba */
+/* voz: frase a frase, para poder parar y seguir donde iba.
+   La regla: solo empieza sola si vas caminando, llegas a un lugar o a un capítulo y «Te hablo al llegar» está encendido. Lo demás invita (H.inv) y espera a que toques */
 let voz=null;
 const elige=()=>{const v=speechSynthesis.getVoices();voz=v.find(x=>x.lang==='es-AR')||v.find(x=>x.lang==='es-US')||v.find(x=>x.lang==='es-MX')||v.find(x=>x.lang?.startsWith('es'))||null};
 /* dentro de la app de iPhone, el GPS y la voz los lleva el teléfono: así siguen con la pantalla apagada */
@@ -372,12 +374,12 @@ const N=window.webkit?.messageHandlers?.guia,manda=(q,x)=>N?.postMessage({q,...x
 const hayVoz=!!N||'speechSynthesis' in window;
 if(hayVoz&&!N){elige();speechSynthesis.onvoiceschanged=elige}
 let H=null,turno=0,frases_=null,tFin;
-const contando=()=>!!H&&!H.fin,sonando=()=>contando()&&!H.pausa;
+const contando=()=>!!H&&!H.fin&&!H.inv,sonando=()=>contando()&&!H.pausa;
 suena.prepara(()=>g.son!==false,sonando);
 const emite=(t,fin,mal)=>{const u=frases_=new SpeechSynthesisUtterance(t);u.lang=voz?.lang||'es-AR';if(voz)u.voice=voz;u.onend=fin;u.onerror=mal;speechSynthesis.speak(u)};
 function corta(){turno++;if(N){manda('corta',{pausa:!!H?.pausa});return false}const h=hayVoz&&(speechSynthesis.speaking||speechSynthesis.pending);if(h)speechSynthesis.cancel();return h}
 function sigueVoz(){
- const n=turno;if(!H||H.pausa)return;
+ const n=turno;if(!H||H.pausa)return;H.antes=false;
  if(H.i>=H.fr.length){H.fin=true;ultimaVoz=Date.now();pintaRepro();clearTimeout(tFin);tFin=setTimeout(()=>{if(H?.fin){H=null;pintaRepro()}},20000);return}
  H.desde=Date.now();pintaRepro();
  if(N)return manda('habla',{fr:H.fr,i:H.i,n});
@@ -386,40 +388,54 @@ function sigueVoz(){
 function enFrases(tx){return tx.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«"])/)}
 function narra(t,tx,p,auto){
  if(!hayVoz||(auto&&!g.voz))return;
- const h=corta(),n=turno;clearTimeout(tFin);H={t,p,i:0,fr:enFrases(tx),pausa:false,fin:false,desde:Date.now()};pintaRepro();
- const ms=auto?950:h?90:0;if(auto)suena.acerca();
+ const h=corta(),n=turno;clearTimeout(tFin);H={t,p,i:0,fr:enFrases(tx),pausa:false,fin:false,auto:!!auto,antes:!!auto,desde:Date.now()};pintaRepro();
+ const ms=auto?2500:h?90:0;if(auto)suena.acerca();
  if(ms)setTimeout(()=>{if(n===turno)sigueVoz()},ms);else sigueVoz();
 }
+function invita(t,tx,p){if(!hayVoz||contando())return;clearTimeout(tFin);H={t,p,i:0,fr:enFrases(tx),pausa:false,fin:false,inv:true,desde:Date.now()};suena.acerca();pintaRepro()}
+function acepta(){if(!H?.inv)return;H.inv=false;if(H.p&&!H.p.calle){g.oidos[H.p.id]=1;guarda();pinta()}}
+const cercaDe=p=>`Estás cerca de ${nombre(p.t)}. `;
+function ponVoz(si){g.voz=si;guarda();if(!si&&H?.auto&&!H.fin)calla();if(si&&H?.inv&&!H.p?.calle){avisados.delete(H.p.id);calla();ultimaVoz=0}pintaAndar();if(si&&acompanando)vigila()}
+const enMapa=()=>$('v-mapa').classList.contains('on');
+function pintaAndar(){
+ const on=!!C&&hayVoz&&(acompanando||enMapa())&&!H;$('andar').classList.toggle('on',on);if(!on)return;
+ $('n-voz').checked=!!g.voz;$('n-t').textContent=g.voz?'Te hablo al llegar':'En silencio';
+ $('n-s').textContent=g.voz?'La voz empieza sola en cada lugar':'Te aviso y tú tocas para escuchar';
+ $('n-fin').style.display=acompanando&&!enMapa()?'':'none';
+}
+$('n-voz').addEventListener('change',e=>{suena.toca();ponVoz(e.target.checked)});
+$('n-fin').addEventListener('click',()=>{suena.toca();para()});
 /* algunos navegadores se quedan callados sin avisar: se pasa a la frase siguiente */
 setInterval(()=>{if(!N&&sonando()&&Date.now()-H.desde>4000&&!speechSynthesis.speaking&&!speechSynthesis.pending&&document.visibilityState==='visible'){turno++;H.i++;sigueVoz()}},2000);
 function pausa(){
  if(!H)return;
+ if(H.inv){acepta();return repite()}
  if(H.fin){H.i=0;H.fin=false;H.pausa=false;clearTimeout(tFin);corta();sigueVoz();return}
  H.pausa=!H.pausa;const h=corta();
  if(!H.pausa){const n=turno;h?setTimeout(()=>{if(n===turno)sigueVoz()},90):sigueVoz()}
  ultimaVoz=Date.now();pintaRepro();
 }
-function repite(){if(!H)return;const h=corta(),n=turno;clearTimeout(tFin);H.i=0;H.fin=H.pausa=false;h?setTimeout(()=>{if(n===turno)sigueVoz()},90):sigueVoz();pintaRepro()}
+function repite(){if(!H)return;acepta();const h=corta(),n=turno;clearTimeout(tFin);H.i=0;H.fin=H.pausa=false;h?setTimeout(()=>{if(n===turno)sigueVoz()},90):sigueVoz();pintaRepro()}
 function calla(){corta();H=null;ultimaVoz=Date.now();pintaRepro()}
 function di(t){if(g.voz&&hayVoz&&!contando()){corta();if(N)manda('habla',{fr:[t],i:0,n:-1});else emite(t)}}
 const IC={si:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>',no:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13.5 5h4v14h-4z"/></svg>'};
 function pintaRepro(){
  const s=sonando(),av=H?(H.fin?100:Math.round(H.i/H.fr.length*100)):0;
- $('repro').classList.toggle('on',!!H);
- if(H){$('r-t').textContent=H.t;$('r-s').textContent=H.fin?'Terminado':H.pausa?'En pausa':'Contándote su historia';$('r-p').innerHTML=s?IC.no:IC.si;$('r-p').setAttribute('aria-label',s?'Pausar':H.fin?'Escuchar otra vez':'Seguir');$('r-i').style.width=av+'%'}
+ $('repro').classList.toggle('on',!!H);$('repro').classList.toggle('inv',!!H?.inv);pintaAndar();
+ if(H){$('r-t').textContent=H.t;$('r-s').textContent=H.inv?(H.p?.calle?'Vas por esta calle. Toca para escuchar':'Lo tienes cerca. Toca para escuchar'):H.fin?'Terminado':H.pausa?(acompanando&&g.voz?'En pausa. No hablo hasta que sigas':'En pausa'):H.antes?'Llegaste. Empiezo ahora':H.auto?'Te lo cuento porque llegaste':'Contándote su historia';$('r-p').innerHTML=s?IC.no:IC.si;$('r-p').setAttribute('aria-label',s?'Pausar':H.fin?'Escuchar otra vez':'Seguir');$('r-i').style.width=av+'%'}
  if(!abierto)return;
- const mio=H&&H.p===abierto&&!H.fin,n=capas.length;
+ const mio=H&&H.p===abierto&&!H.fin&&!H.inv,n=capas.length;
  $('h-oir').innerHTML=mio&&s?IC.no+'Pausar':IC.si+(mio?'Seguir':'Escuchar');$('h-i').style.width=(mio?av:0)+'%';
  $('h-cava').style.display=n?'':'none';
  $('h-cava').textContent=tapa&&!tapa.hecha&&capa===capaTapa?'Limpiar la foto':capa<n?`${serio(abierto)?'Ver':'Cavar hasta'} ${elAnio(capas[capa].a)}`:'Volver a hoy';
 }
 $('r-p').addEventListener('click',pausa);$('r-r').addEventListener('click',repite);$('r-x').addEventListener('click',calla);
-$('r-q').addEventListener('click',()=>{if(H?.p)abre(H.p);else if(H?.mis){verH=H.mis.h.id;leyendo=H.mis.i;ve('misterio')}});
-$('h-oir').addEventListener('click',()=>{const p=abierto;if(H&&H.p===p&&!H.fin)return pausa();if(p.calle)narra(p.t,p.oir,p);else cuenta(p,true)});
+$('r-q').addEventListener('click',()=>{if(H?.inv)return pausa();if(H?.p)abre(H.p);else if(H?.mis){verH=H.mis.h.id;leyendo=H.mis.i;ve('misterio')}});
+$('h-oir').addEventListener('click',()=>{const p=abierto;if(H&&(H.p===p||H.inv&&H.p?.id===p.id)&&!H.fin)return pausa();if(p.calle)narra(p.t,p.oir,p);else cuenta(p,true)});
 async function cuenta(p,ya){
  await resumen(p);
  if(!ya&&contando())return;
- narra(nombre(p.t),guia(p)?guia(p).t:`${nombre(p.t)}. ${limpia(p.tx)}`,p,!ya);
+ narra(nombre(p.t),(ya?'':cercaDe(p))+(guia(p)?guia(p).t:`${nombre(p.t)}. ${limpia(p.tx)}`),p,!ya);
  g.oidos[p.id]=1;guarda();pinta();ultimaVoz=Date.now();
 }
 
@@ -525,17 +541,19 @@ function mueve(la,lo,precision){
 }
 function cercanos(){return [...lugares.values()].map(p=>({p,d:dist(pos[0],pos[1],p.la,p.lo)})).sort((a,b)=>a.d-b.d)}
 const historico=p=>{if(guia(p))return true;const h=new Date().getFullYear();return ((p.tx||'').match(/\b1[5-9]\d\d\b/g)||[]).some(y=>h-+y>=50)};
-let mirando=false;
+let mirando=false;const avisados=new Set();
 async function vigila(){
- if(!pos||mirando||rumbo()||Date.now()-ultimaVoz<45000||contando())return;
+ if(!pos||mirando||rumbo()||!acompanando||Date.now()-ultimaVoz<45000||contando())return;
  mirando=true;
  try{
-  for(const x of cercanos().filter(x=>x.d<80&&!g.oidos[x.p.id]&&!x.p.nuevo).slice(0,6)){
+  for(const x of cercanos().filter(x=>x.d<80&&!g.oidos[x.p.id]&&!avisados.has(x.p.id)&&!x.p.nuevo).slice(0,6)){
    await resumen(x.p);
    if(!historico(x.p)){x.p.nuevo=1;continue}
-   vibra(120,'aviso');cuenta(x.p);abre(x.p,true);return;
+   vibra(120,'aviso');
+   if(!g.voz){avisados.add(x.p.id);ultimaVoz=Date.now();invita(nombre(x.p.t),guia(x.p)?guia(x.p).t:`${nombre(x.p.t)}. ${limpia(x.p.tx)}`,x.p);return}
+   cuenta(x.p);abre(x.p,true);return;
   }
-  if(Date.now()-ultimaVoz>90000&&calleAct&&!g.calles[calleAct])await cuentaCalle(calleAct);
+  if(!H&&Date.now()-ultimaVoz>90000&&calleAct&&!g.calles[calleAct])await cuentaCalle(calleAct);
  }catch(e){}finally{mirando=false}
 }
 /* la capa de las calles: el nombre sale de OpenStreetMap y su historia, de Wikipedia */
@@ -594,7 +612,7 @@ async function cuentaCalle(road,forzar){
  const quien=t.replace(/\s*\(.*\)\s*/,'');
  const intro=gu||k==='calle'?`Vas por ${road}.`:k==='quizas'?`Vas por ${road}, que probablemente recuerda a ${quien}.`:`Vas por ${road}, que lleva el nombre de ${quien}.`;
  const p={id:'c:'+road,t:road,calle:true,intro,tx:ex,oir:gu?ex:`${intro} ${ex}`,fuente:t,url:`https://es.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}`,fotos:[]};
- narra(road,p.oir,p,!forzar);ultimaVoz=Date.now();vibra(60,'aviso');if(forzar)abre(p);
+ if(forzar)return abre(p);invita(road,p.oir,p);ultimaVoz=Date.now();vibra(60,'aviso');
 }
 let textoChip='';
 function chip(t){if(t===textoChip)return;textoChip=t;$('chip').textContent=t;$('chip').classList.toggle('on',!!t)}
@@ -612,7 +630,7 @@ function cartel(){
  else if(ru)chip('');
  else if(x)chip(`Siguiente parada: ${x.t}, a ${km(d)}`);
  else if(g.plan)chip('Terminaste el paseo. Toca «Terminar» para guardar el recuerdo.');
- else chip(g.casa?'Modo casa: toca el mapa para moverte.':N?'Camina. Puedes bloquear el teléfono: al llegar a un lugar, te lo cuento.':'Camina. Cuando haya algo que contar, te aviso.');
+ else chip(g.casa?'Modo casa: toca el mapa para moverte.':N&&g.voz?'Camina. Puedes bloquear el teléfono: al llegar a un lugar, te lo cuento.':N?'Camina. Con el teléfono bloqueado no te aviso: míralo de vez en cuando.':'Camina. Cuando llegues a un lugar, te aviso.');
 }
 let ultPulso=0;setInterval(()=>{ // el corazón del misterio, solo cuando ya estás cerca y nadie habla
  const ru=rumbo();if(!acompanando||!ru||!pos||contando()||document.visibilityState!=='visible')return;
@@ -621,7 +639,7 @@ let ultPulso=0;setInterval(()=>{ // el corazón del misterio, solo cuando ya est
 async function despierta(){if(N)return;try{cerrojo=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(acompanando&&document.visibilityState==='visible')despierta()});
 let ses=null;
-function boton(){$('ir').textContent=acompanando?'Terminar':'Empezar a caminar';$('ir').classList.toggle('stop',acompanando)}
+function boton(){$('ir').textContent=acompanando?'Terminar':'Empezar a caminar';$('ir').classList.toggle('stop',acompanando);pintaAndar()}
 function arranca(){acompanando=true;ses={m:0,r:pos?[pos]:[],o:Object.keys(g.oidos).length};boton();pinta();cartel();avisaGuia(true);suena.tierra()}
 const traza=r=>{ // el dibujo de lo caminado
  const e=Math.max(1,Math.ceil(r.length/80)),q=r.filter((_,i)=>i%e===0||i===r.length-1),kx=Math.cos(r[0][0]*Math.PI/180),X=q.map(p=>p[1]*kx),Y=q.map(p=>-p[0]),mx=Math.min(...X),my=Math.min(...Y),s=Math.max(Math.max(...X)-mx,Math.max(...Y)-my)||1;
@@ -646,7 +664,7 @@ const alPaso=p=>{recibe(p);pisa()},pisa=()=>{
 const sinPaso=e=>{chip(e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del teléfono.':'No consigo la ubicación. Prueba al aire libre.');if(e.code===1&&!acompanando&&reloj!==null){GEO.clearWatch(reloj);reloj=null}};
 $('ir').addEventListener('click',()=>{
  if(acompanando||reloj!==null)return para();
- di('Vamos.');
+ di(rumbo()?'Vamos.':'Cuando llegues a un lugar, te lo cuento.');if(!rumbo()&&g.voz)ultimaVoz=Math.max(ultimaVoz,Date.now()-42000),setTimeout(vigila,3300);
  if(g.casa){arranca();cartel();if(pos)vigila();return}
  if(!GEO){chip('Este navegador no da la ubicación.');return}
  chip('Buscando tu posición…');dejaMirar();
@@ -657,7 +675,7 @@ $('ir').addEventListener('click',()=>{
 $('cerca').addEventListener('click',()=>{
  if(!pos){chip(g.casa?'Toca el mapa para decir dónde estás.':'Toca «Empezar a caminar» y te digo qué tienes delante.');return}
  const cs=cercanos().slice(0,8);
- if(!cs.length||cs[0].d>150){if(calleAct)cuentaCalle(calleAct,true);else aviso('No hay nada cerca todavía.');return}Promise.allSettled(cs.map(x=>resumen(x.p))).then(()=>{const c=cs.find(x=>historico(x.p))||cs[0];if(c){abre(c.p,c.d<80);cuenta(c.p,true)}}).catch(()=>aviso('Sin conexión: no puedo mirar qué hay cerca.'))
+ if(!cs.length||cs[0].d>150){if(calleAct)cuentaCalle(calleAct,true);else aviso('No hay nada cerca todavía.');return}Promise.allSettled(cs.map(x=>resumen(x.p))).then(()=>{const c=cs.find(x=>historico(x.p))||cs[0];if(c)abre(c.p,c.d<80)}).catch(()=>aviso('Sin conexión: no puedo mirar qué hay cerca.'))
 });
 mapa.on('click',e=>{if(g.casa&&C&&!fijando){gps={la:e.latlng.lat,lo:e.latlng.lng,p:5,t:Date.now(),mano:true};mueve(e.latlng.lat,e.latlng.lng)}});
 
@@ -666,7 +684,7 @@ const pide={una:null,sigue:null,ver:null};
 const GEO=N?{getCurrentPosition(ok,mal){pide.una={ok,mal};manda('una')},watchPosition(ok,mal){pide.sigue={ok,mal};manda('sigue');return 1},clearWatch(){pide.sigue=null;manda('para')}}:navigator.geolocation;
 function avisaGuia(todo){
  if(!N||!C||!(acompanando||todo))return;
- if(todo)manda('sitios',{l:PAR.filter(p=>guia(p)).map(p=>[String(p.id),p.la,p.lo,enFrases(guia(p).t)])});
+ if(todo)manda('sitios',{l:PAR.filter(p=>guia(p)).map(p=>[String(p.id),p.la,p.lo,enFrases(cercaDe(p)+guia(p).t)])});
  manda('ya',{oidos:rumbo()?PAR.map(p=>String(p.id)):Object.keys(g.oidos),voz:g.voz,pistas:rumbo()?activa().lugares.map((x,i)=>[`m:${x.id}`,x.la,x.lo,enFrases(textoCap(activa(),i)),x.id]).filter(q=>!g.mis[q[4]]).map(q=>q.slice(0,4)):[]});
 }
 if(N)window.guia={
@@ -716,6 +734,7 @@ function ve(v){
  document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===(MADRE[v]||v)));
  document.querySelectorAll('.vista').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  if(v!=='mapa'&&fijando)fija(false);if(abierto)cierra();$('v-'+v).scrollTop=0;
+ pintaAndar();
  if(v==='mapa'){mapa.invalidateSize();mapa.fire('moveend')}
  if(v==='inicio')ultPaso='';
  ({inicio,pasaporte,misterio,ajustes})[v]?.();
@@ -748,7 +767,7 @@ $('pasaporte').addEventListener('click',e=>{
 });
 function ajustes(){
  $('ajustes').innerHTML=`<div class="cielo"><button class="volver" type="button" data-p="pasaporte">Pasaporte</button><h2 style="margin-bottom:26px">Ajustes</h2></div><div class="t cuerpo">
- <label class="ajuste" style="border:0">Voz al caminar<input type="checkbox" id="a-voz" ${g.voz?'checked':''}></label>
+ <label class="ajuste" style="border:0">Hablarme al llegar a un lugar mientras camino. Fuera de eso, la voz solo suena si tocas Escuchar<input type="checkbox" id="a-voz" ${g.voz?'checked':''}></label>
  <label class="ajuste">Sonidos<input type="checkbox" id="a-son" ${g.son!==false?'checked':''}></label>
  <label class="ajuste">Modo casa: tocar el mapa en vez del GPS, para probar sin salir<input type="checkbox" id="a-casa" ${g.casa?'checked':''}></label>
  <h3 style="margin-top:26px">Tus ciudades</h3>${A.cat.filter(x=>A.bajadas[x.id]).map(x=>`<div class="ajuste"><span><b>${esc(x.n)}</b><br>${peso(x.b)} en este teléfono</span><button class="btn sec" type="button" data-quita="${esc(x.id)}">Quitar</button></div>`).join('')}<p class="src">Al quitar una ciudad se libera su espacio. Tu pasaporte se queda guardado.</p><button class="btn sec ancho" type="button" data-otras="1">Ver todas las ciudades</button>
@@ -756,7 +775,7 @@ function ajustes(){
  <p class="src" style="margin-top:18px">Mapa © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Historias: <a href="https://es.wikipedia.org">Wikipedia</a> (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, cada una con su autor y licencia. ${C?.fuentes||''} Bosquejo de prueba: los datos se guardan solo en este teléfono.</p></div>`;
 }
 $('ajustes').addEventListener('change',e=>{
- if(e.target.id==='a-voz'){g.voz=e.target.checked;guarda()}
+ if(e.target.id==='a-voz')ponVoz(e.target.checked)
  if(e.target.id==='a-son'){g.son=e.target.checked;guarda();suena.brillo()}
  if(e.target.id==='a-casa'){if(acompanando)para();g.casa=e.target.checked;fijo=null;gps=null;g.casa?dejaMirar():mirar();guarda();aviso(g.casa?'Modo casa: en Mapa, toca el mapa para moverte.':'Modo GPS: toca «Empezar a caminar» en Mapa.')}
 });
@@ -924,12 +943,27 @@ async function empieza(){
  if(con&&paso==='hola'){elegida=con;paso='ciudad'}else if(paso==='ciudad'&&!elegida)elegida=gps?laCercana():null;
  inicio();
 }
+/* con doscientas ciudades no se desliza: se escribe. Vale sin tildes, por país y por cómo se llama en otros idiomas */
+let busCiu='';
+const plano=s=>sinTilde(s).replace(/[^a-z0-9]+/g,' ').trim();
+function buscaCiu(t){
+ const q=plano(t),r=[];
+ for(const c of A.cat){
+  const n=plano(c.n),o=(c.otros||[]).map(plano),p=plano(c.pais),d=aCiudad(c),k=!q?0:n.startsWith(q)?1:o.some(x=>x.startsWith(q))?2:(' '+n).includes(' '+q)?3:p.startsWith(q)||(' '+p).includes(' '+q)?4:q.length>2&&(n.includes(q)||o.some(x=>x.includes(q)))?5:0;
+  if(!q||k)r.push({c,d,k,ya:!!A.bajadas[c.id]});
+ }
+ return r.sort((a,b)=>a.k-b.k||(q?0:b.ya-a.ya)||(a.d??0)-(b.d??0)||a.c.n.localeCompare(b.c.n,'es'));
+}
+function listaCiu(){
+ const l=buscaCiu(busCiu),q=busCiu.trim(),v=l.slice(0,q?12:6),marca=n=>{const i=q?sinTilde(n).indexOf(sinTilde(q)):-1;return i<0||sinTilde(n).length!==n.length?esc(n):esc(n.slice(0,i))+'<u>'+esc(n.slice(i,i+q.length))+'</u>'+esc(n.slice(i+q.length))};
+ return `<p class="solo-voz" role="status">${q?l.length===1?'Una ciudad':l.length+' ciudades':''}</p>`+(v.length?`<div class="ops ${q?'quieta':''}">${v.map(({c,d,ya},i)=>`<button class="t op g" type="button" data-ciu="${esc(c.id)}" style="--f:${TONOS[i%TONOS.length][0]};--c:${TONOS[i%TONOS.length][1]};--i:${q?0:i}"><b>${marca(c.n)}</b><span>${marca(c.pais)}${d?`, a ${km(d)}`:''}. ${ya?'Descargada':peso(c.b)}</span></button>`).join('')}</div>`:'')
+  +(!v.length?`<div class="t nota"><b>Todavía no tengo «${esc(q)}».</b><br>Prueba con otra ciudad o con el país.</div>`:l.length>v.length?`<div class="t nota">${q?`Hay ${l.length-v.length} más. Sigue escribiendo para encontrar la tuya.`:`Hay ${l.length} ciudades. Escribe la tuya para encontrarla.`}</div>`:'');
+}
 function pintaCiudad(){
  const conBarra=t=>`<div class="t nota" style="--f:var(--ocre);--c:var(--tinta)">${t}</div>`;
  if(!A.cat.length)return cab('hola','Volver','<h2>Sin conexión</h2><p style="margin-bottom:24px">Necesito internet para traer la lista de ciudades y descargar la tuya.</p>')+capasOp([op('reintenta','Volver a probar','Cuando tengas datos o wifi')]);
  if(paso==='ciudades'){
-  const l=A.cat.map(c=>({c,d:aCiudad(c)})).sort((a,b)=>(a.d??0)-(b.d??0));
-  return cab(C?'casa':'hola','Volver',`<h2>Elige una ciudad</h2><p style="margin-bottom:24px">${esc(sinGps||'Descarga solo la que vayas a caminar.')}</p>`)+`<div class="ops">${l.map(({c,d},i)=>`<button class="t op g" type="button" data-ciu="${esc(c.id)}" style="--f:${TONOS[i%TONOS.length][0]};--c:${TONOS[i%TONOS.length][1]};--i:${i}"><b>${esc(c.n)}</b><span>${esc(c.pais)}${d?`, a ${km(d)}`:''}. ${A.bajadas[c.id]?'Descargada':peso(c.b)}</span></button>`).join('')}</div>${l.length===1?'<div class="t nota">Por ahora es la única. Las demás aparecerán aquí.</div>':''}`;
+  return cab(C?'casa':'hola','Volver',`<h2>Elige una ciudad</h2><p>${esc(sinGps||'Descarga solo la que vayas a caminar.')}</p><input id="busca" class="ciu" type="search" value="${esc(busCiu)}" placeholder="Ciudad o país" aria-label="Buscar una ciudad por su nombre o su país" aria-controls="ciu-l" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search">`)+`<div id="ciu-l">${listaCiu()}</div>`;
  }
  if(!elegida)return `<div class="cielo"><small>Un momento</small><h2>Buscando dónde estás…</h2><img class="arte" src="arte/ciudad.webp" alt=""></div>`;
  const c=elegida,d=aCiudad(c),p=lee(c.clave);
@@ -1097,7 +1131,7 @@ function arma(){
 const nuevo=x=>({cuando:gps&&barrioEn(gps.la,gps.lo)?'ahora':'manana',min:60,...x});
 $('inicio').addEventListener('click',e=>{
  const q=e.target.closest('[data-i],[data-ciu],[data-barrio],[data-res],[data-abre],[data-his],[data-par]');if(!q||q.tagName==='A')return;
- const d=q.dataset;document.activeElement?.blur?.();
+ const d=q.dataset;document.activeElement?.blur?.();if(d.i||d.ciu)busCiu='';
  if(d.i==='armar'){}else if(d.i&&paso==='hola')suena.tierra();else suena.toca();
  if(d.res||d.abre){const e=paso==='dime'?dim:borr;if(d.res){const l=paso==='dime'?preDime():preCuando();e[d.res]=d.res==='min'?+d.v:d.v;e.ab=l.findIndex(x=>x.k===d.res)+1}else e.ab=+d.abre;inicio();return}
  if(d.his){verH=d.his;leyendo=null;return ve('misterio')}
@@ -1124,7 +1158,11 @@ $('inicio').addEventListener('click',e=>{
  else paso=d.i;
  $('v-inicio').scrollTop=0;inicio();
 });
-$('inicio').addEventListener('input',e=>{if(e.target.id==='busca')$('lista').innerHTML=listaBarrios(e.target.value)});
+$('inicio').addEventListener('input',e=>{
+ if(e.target.id!=='busca')return;
+ if(e.target.classList.contains('ciu')){busCiu=e.target.value;$('ciu-l').innerHTML=listaCiu()}else $('lista').innerHTML=listaBarrios(e.target.value);
+});
+$('inicio').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='busca')e.target.blur()}); // guarda el teclado y deja ver la lista
 /* el paseo en el mapa */
 const capaPlan=L.layerGroup().addTo(mapa);
 const delPlan=()=>(g.plan?.ids||[]).map(i=>PAR.find(p=>p.id===i)).filter(Boolean);
