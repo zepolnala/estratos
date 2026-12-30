@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#bbcdd1">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="lib/letra.css">
-<link rel="stylesheet" href="estilo.css?v=4ec4e16c">
+<link rel="stylesheet" href="estilo.css?v=abed57a7">
 </head>
 <body>
 <div id="app">
@@ -28,6 +28,7 @@
     <div class="fila"><button class="btn" type="button" id="u-ya">Ya estoy aquí</button><button class="btn osc" type="button" id="u-fin">Terminar</button></div></section>
   </section>
   <section class="vista" id="v-pasaporte"><div id="pasaporte"></div></section>
+  <section class="vista" id="v-barrio"><div id="dentro"></div></section>
   <section class="vista" id="v-misterio"><div id="misterio"></div></section>
   <section class="vista" id="v-ajustes"><div id="ajustes"></div></section>
  </main>
@@ -44,6 +45,7 @@
  <div id="h-c"></div>
  <div class="pie" id="h-pie"><i id="h-i"></i><button class="btn osc" type="button" id="h-oir"></button><button class="btn" type="button" id="h-cava"></button></div>
 </div>
+<div id="reto" role="dialog" aria-modal="true" aria-labelledby="q-t"></div>
 <div id="momento" role="dialog" aria-modal="true" aria-labelledby="m-t"><div id="m-a"></div><div id="m-c"><small id="m-s"></small><h2 id="m-t"></h2><p id="m-x"></p><button class="btn" id="m-b" type="button"></button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -57,7 +59,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DENTRO=!!window.estratosDentro;
 const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
 const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'}),{signal:AbortSignal.timeout?.(12000)}).then(r=>r.json());
-const CERO=()=>({rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,mis:{},misOn:false,calles:{},pend:{},paseos:[],plan:null});
+const CERO=()=>({rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,mis:{},misOn:false,calles:{},pend:{},paseos:[],plan:null,capas:{},capNo:{}});
 /* A es la app (qué ciudades tienes y tus ajustes); g, lo que llevas hecho en la ciudad abierta */
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const pon=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
@@ -261,8 +263,9 @@ function estratos(p,f){ // las capas escritas en la ficha y, entre ellas, las de
  l.sort((x,y)=>y.a-x.a);for(const x of e.flatMap(y=>y.f)){const c=l.filter(y=>y.a>=x.a).pop();c?.f.push(x)}
  return l;
 }
+let abiertoT=0;
 async function abre(p,auto){
- abierto=p;capa=0;capas=[];
+ abierto=p;abiertoT=Date.now();capa=0;capas=[];
  $('hoja').classList.add('on');
  $('h-c').innerHTML=cieloDe(p)+'<section class="t capa on" style="--f:#dba45c;--c:#2b1712"><button type="button"><b>Hoy</b><span>Buscando su historia…</span></button></section>';$('h-c').scrollTop=0;pintaRepro();
  try{await resumen(p)}catch(e){}
@@ -353,15 +356,15 @@ $('h-cava').addEventListener('click',()=>{
  if(capa<capas.length)return baja(capa+1);
  baja(0);
 });
-function cierra(){$('hoja').classList.remove('on');abierto=null;tapa=null;pintaRepro();if($('v-pasaporte').classList.contains('on'))pasaporte()}
+function cierra(){const era=abierto;$('hoja').classList.remove('on');abierto=null;tapa=null;pintaRepro();if($('v-pasaporte').classList.contains('on'))pasaporte();if(era&&!H&&(g.oidos[era.id]||Date.now()-abiertoT>20000))trasCuento(era)}
 $('h-x').addEventListener('click',()=>{suena.toca();cierra()});
 /* sin conexión una foto no llega: se dice, en vez de dejar el icono de imagen rota */
 $('hoja').addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.classList.contains('foto'))return;const d=document.createElement('div');d.className='foto falta';d.textContent=navigator.onLine?'Esta foto no se pudo cargar.':'Esta foto necesita conexión.';i.replaceWith(d)},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('momento').classList.contains('on'))$('m-b').click();else if(abierto)cierra()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('momento').classList.contains('on'))$('m-b').click();else if(enReto())cierraReto();else if(abierto)cierra()}});
 
 /* el botón de atrás de Android: cierra lo que esté encima o vuelve a la primera pestaña; false si ya no hay adónde volver */
 if(DENTRO)window.atras=()=>{
- if($('momento').classList.contains('on'))$('m-b').click();else if(abierto)cierra();else if(!$('v-inicio').classList.contains('on'))document.querySelector('nav [data-v=inicio]').click();else return false;
+ if($('momento').classList.contains('on'))$('m-b').click();else if(enReto())cierraReto();else if(abierto)cierra();else if(!$('v-inicio').classList.contains('on'))document.querySelector('nav [data-v=inicio]').click();else return false;
  return true;
 };
 
@@ -380,7 +383,7 @@ const emite=(t,fin,mal)=>{const u=frases_=new SpeechSynthesisUtterance(t);u.lang
 function corta(){turno++;if(N){manda('corta',{pausa:!!H?.pausa});return false}const h=hayVoz&&(speechSynthesis.speaking||speechSynthesis.pending);if(h)speechSynthesis.cancel();return h}
 function sigueVoz(){
  const n=turno;if(!H||H.pausa)return;H.antes=false;
- if(H.i>=H.fr.length){H.fin=true;ultimaVoz=Date.now();pintaRepro();clearTimeout(tFin);tFin=setTimeout(()=>{if(H?.fin){H=null;pintaRepro()}},20000);return}
+ if(H.i>=H.fr.length){H.fin=true;ultimaVoz=Date.now();pintaRepro();trasCuento(H.p);clearTimeout(tFin);tFin=setTimeout(()=>{if(H?.fin){H=null;pintaRepro()}},20000);return}
  H.desde=Date.now();pintaRepro();
  if(N)return manda('habla',{fr:H.fr,i:H.i,n});
  emite(H.fr[H.i],()=>{if(n===turno&&H){H.i++;sigueVoz()}},()=>{if(n===turno&&H){H.pausa=true;pintaRepro()}});
@@ -535,7 +538,7 @@ function mueve(la,lo,precision){
  donde(pos,precis);suelo();
  if(!ultimaCarga||dist(ultimaCarga[0],ultimaCarga[1],la,lo)>500)carga(pos);
  calle();
- misterioCerca();
+ misterioCerca();cercaMeta();
  if(acompanando)vigila();
  sigue();cartel();
 }
@@ -628,6 +631,7 @@ function cartel(){
  if(!acompanando)return;
  if(precis>60)chip(`El GPS va impreciso (±${Math.round(precis)} m). Espera un poco al aire libre.`);
  else if(ru)chip('');
+ else if(meta)chip(`La capa de ${bonito(meta.n)}: ${nombre(sitioCapa(meta.k))}, a ${km(dist(pos[0],pos[1],meta.k.la,meta.k.lo))}`);
  else if(x)chip(`Siguiente parada: ${x.t}, a ${km(d)}`);
  else if(g.plan)chip('Terminaste el paseo. Toca «Terminar» para guardar el recuerdo.');
  else chip(g.casa?'Modo casa: toca el mapa para moverte.':N&&g.voz?'Camina. Puedes bloquear el teléfono: al llegar a un lugar, te lo cuento.':N?'Camina. Con el teléfono bloqueado no te aviso: míralo de vez en cuando.':'Camina. Cuando llegues a un lugar, te aviso.');
@@ -677,7 +681,7 @@ $('cerca').addEventListener('click',()=>{
  const cs=cercanos().slice(0,8);
  if(!cs.length||cs[0].d>150){if(calleAct)cuentaCalle(calleAct,true);else aviso('No hay nada cerca todavía.');return}Promise.allSettled(cs.map(x=>resumen(x.p))).then(()=>{const c=cs.find(x=>historico(x.p))||cs[0];if(c)abre(c.p,c.d<80)}).catch(()=>aviso('Sin conexión: no puedo mirar qué hay cerca.'))
 });
-mapa.on('click',e=>{if(g.casa&&C&&!fijando){gps={la:e.latlng.lat,lo:e.latlng.lng,p:5,t:Date.now(),mano:true};mueve(e.latlng.lat,e.latlng.lng)}});
+mapa.on('click',e=>{if(!g.casa&&C&&!fijando){const b=enBarrio(e.latlng.lat,e.latlng.lng);if(b&&CAPAS()[b.n]){suena.toca();reto({e:'barrio',n:b.n})}return}if(g.casa&&C&&!fijando){gps={la:e.latlng.lat,lo:e.latlng.lng,p:5,t:Date.now(),mano:true};mueve(e.latlng.lat,e.latlng.lng)}});
 
 /* el iPhone como guía. Mientras la pantalla está apagada decide él; al volver cuenta lo que pasó */
 const pide={una:null,sigue:null,ver:null};
@@ -729,15 +733,15 @@ async function vuelta(v){
 }
 
 /* pestañas */
-const MADRE={misterio:'inicio',ajustes:'pasaporte'};
+const MADRE={misterio:'inicio',ajustes:'pasaporte',barrio:'pasaporte'};
 function ve(v){
  document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===(MADRE[v]||v)));
  document.querySelectorAll('.vista').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
- if(v!=='mapa'&&fijando)fija(false);if(abierto)cierra();$('v-'+v).scrollTop=0;
+ if(v!=='mapa'&&fijando)fija(false);if(enReto())cierraReto();if(abierto)cierra();$('v-'+v).scrollTop=0;
  pintaAndar();
  if(v==='mapa'){mapa.invalidateSize();mapa.fire('moveend')}
  if(v==='inicio')ultPaso='';
- ({inicio,pasaporte,misterio,ajustes})[v]?.();
+ ({inicio,pasaporte,misterio,ajustes,barrio:porDentro})[v]?.();
 }
 document.querySelector('nav').addEventListener('click',e=>{
  const b=e.target.closest('[data-v]');if(!b)return;suena.toca();
@@ -751,6 +755,7 @@ function pasaporte(){
  $('pasaporte').innerHTML=`<div class="cielo entra"><div style="display:flex;justify-content:space-between;align-items:start;gap:12px"><h2>Tu ${esc(C.n)}</h2><button class="red2" type="button" data-p="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></div>
  <div class="nums"><div><b>${si.length}</b><span>de ${barrios.length} barrios</span></div><div><b>${o+c}</b><span>historias oídas</span></div><div><b>${(g.m/1000).toLocaleString('es-AR',{maximumFractionDigits:1})}</b><span>km caminados</span></div></div></div>
  <div class="t sec-t entra" style="--f:var(--ocre);--c:var(--tinta)"><h3>Tus barrios</h3>${si.length?`<div class="piezas" style="margin-top:12px">${si.map((n,i)=>`<button class="pieza" type="button" data-pz="${esc(n)}" style="--i:${i}">${pieza(n)}${esc(bonito(n))}</button>`).join('')}</div>`:'<p>Cada barrio que pisas te da su pieza. La primera es la del barrio donde estés.</p>'}</div>
+ ${Object.keys(CAPAS()).length?`<div class="t sec-t" style="--f:var(--arena);--c:var(--tinta)"><h3>Barrios por dentro</h3><p>${Object.keys(g.capas).length?'Cada barrio guarda cinco capas. Las rayadas son las que te faltan.':'Cada barrio guarda cinco capas. Se ganan reconociendo algo que tienes delante.'}</p><div class="cols">${conCapas().map(n=>`<button type="button" data-dentro="${esc(n)}" ${van(n)>4?'class="toda"':''}>${col(n,72,190)}<b>${esc(bonito(n))}</b><span>${van(n)} de 5</span></button>`).join('')}</div>${conCapas().some(n=>van(n)<5)?'<button class="btn osc2 ancho" type="button" data-ya="1">Ya conozco un barrio</button>':''}</div>`:''}
  <div class="t sec-t"><h3>Fotos encontradas</h3>${pend.length||g.hallazgos.length?`<p>${pend.length?(pend.length===1?'Tienes 1 foto por limpiar.':`Tienes ${pend.length} fotos por limpiar.`):'La más vieja de cada lugar que visitas.'}</p><div class="tira">${pend.map(([id,h])=>`<button class="pol sucia" type="button" data-pend="${esc(id)}"><img src="${esc(h.src)}" alt=""><b>${esc(nombre(h.t))}</b>Sin limpiar</button>`).join('')}${g.hallazgos.map((h,i)=>`<button class="pol" type="button" data-hal="${i}"><img src="${esc(h.src)}" alt="" loading="lazy"><b>${esc(nombre(h.t))}</b>${h.a}</button>`).join('')}</div>`:`<p>Llega a un lugar con fotos antiguas, cava hasta el fondo y limpia la más vieja. ${esc(C.fotos||'')}</p>`}</div>
  ${HIS.length?`<div class="t sec-t" style="--f:var(--marron)"><h3>Tus historias</h3>${HIS.some(hechas)?`<div class="cuentos">${HIS.filter(hechas).map(h=>tarjH(h)).join('')}</div>`:`<p>Todavía no empezaste ninguna. Hay ${HIS.length} esperándote.</p>`}</div>`:''}
  ${g.paseos.length?`<div class="t sec-t" style="--f:#4a2d2b"><h3>Tus paseos</h3><div class="tira">${g.paseos.map(p=>`<div class="pol">${dibujo(p.d)}<b>${km(p.m)}</b>${esc(p.cuando)}</div>`).join('')}</div></div>`:''}
@@ -759,6 +764,8 @@ function pasaporte(){
 $('pasaporte').addEventListener('click',e=>{
  const q=e.target.closest('button');if(!q)return;const d=q.dataset;suena.toca();
  if(d.his){verH=d.his;leyendo=null;return ve('misterio')}
+ if(d.dentro){verB=d.dentro;return ve('barrio')}
+ if(d.ya)return reto({e:'elige'});
  if(d.p)return ve(d.p);
  if(d.pz){momento({arte:pieza(d.pz),t:bonito(d.pz),x:frase(cuentaBarrio(d.pz),2),b:'Cerrar'});return}
  if(d.falta){borr=nuevo({b:d.falta});paso='cuando';ve('inicio');return}
@@ -1019,7 +1026,7 @@ function inicio(){
    :mal?`<div class="cielo aqui"><small>${espera_?'Un momento':'Tu ubicación'}</small><h2>${espera_?'Buscando dónde estás…':'No sé bien dónde estás'}</h2><p>${espera_?'Espero una medida buena antes de decirte nada.':esc(sinGps||(gps&&gps.p>900?`El teléfono solo me da una zona de ${km(gps.p)}. Activa la ubicación precisa en sus ajustes, o márcala tú.`:gps?`El GPS tiene ${km(gps.p)} de margen. Prueba al aire libre, o márcala tú.`:NOSE))}</p><button class="btn osc2 ancho" type="button" data-i="fija">Marcar en el mapa</button></div>`
    :`<div class="cielo"><small>${x.s}</small><h2>${x.h}</h2>${sinGps&&!gps?`<p>${esc(sinGps)}</p>`:''}<img class="arte baja_" src="${x.fuera?'arte/pampa.webp':PORTADA}" alt=""></div>`)+`
    <div class="ops">${cs.length?`<section class="t cercas"><h3>Lo que tienes cerca</h3>${cs.map((q,i)=>`<button type="button" data-par="${q.p.id}"><i class="num">${i+1}</i><span><b>${esc(nombre(q.p.t))}</b>A ${unos}${km(q.d)}${g.oidos[q.p.id]?', ya lo conoces':''}</span></button>`).join('')}<button class="btn osc2 ancho" type="button" data-i="mapa">Ver todo en el mapa</button></section>`:''}
-   ${mal&&!(rumbo()||x.i==='plan')?'':`<section class="t prox" ${cs.length?'style="--f:var(--barro);--c:var(--crema)"':''}><div class="cab"><div><p class="sobre">${sabe&&x.l==='Tu próximo paso'?x.h:x.l}</p><h3>${x.t}</h3></div><img src="arte/${x.arte}.webp" alt=""></div><p>${x.x}</p>${x.prog||''}<button class="btn ${cs.length?'':'osc2'} ancho" type="button" data-i="${x.i}">${x.b}</button></section>`}
+   ${sabe?avisoCapa():''}${mal&&!(rumbo()||x.i==='plan')?'':`<section class="t prox" ${cs.length?'style="--f:var(--barro);--c:var(--crema)"':''}><div class="cab"><div><p class="sobre">${sabe&&x.l==='Tu próximo paso'?x.h:x.l}</p><h3>${x.t}</h3></div><img src="arte/${x.arte}.webp" alt=""></div><p>${x.x}</p>${x.prog||''}<button class="btn ${cs.length?'':'osc2'} ancho" type="button" data-i="${x.i}">${x.b}</button></section>`}
    <section class="t otra" style="--f:var(--marron)"><button class="dime" type="button" data-i="dime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg><span><b>Dime qué te apetece</b>Unas preguntas y te propongo algo</span></button></section>${l.map((o,i)=>`<button class="t op" type="button" data-i="${o.k}" style="--f:${TONOS[Math.min(5,i+2)][0]};--c:var(--crema);--i:${i+2}"><b>${o.t}</b><span>${o.x}</span></button>`).join('')}</div>`;
   }
  }else if(paso==='historias'){
@@ -1130,10 +1137,11 @@ function arma(){
 }
 const nuevo=x=>({cuando:gps&&barrioEn(gps.la,gps.lo)?'ahora':'manana',min:60,...x});
 $('inicio').addEventListener('click',e=>{
- const q=e.target.closest('[data-i],[data-ciu],[data-barrio],[data-res],[data-abre],[data-his],[data-par]');if(!q||q.tagName==='A')return;
+ const q=e.target.closest('[data-capa-ir],[data-i],[data-ciu],[data-barrio],[data-res],[data-abre],[data-his],[data-par]');if(!q||q.tagName==='A')return;
  const d=q.dataset;document.activeElement?.blur?.();if(d.i||d.ciu)busCiu='';
  if(d.i==='armar'){}else if(d.i&&paso==='hola')suena.tierra();else suena.toca();
  if(d.res||d.abre){const e=paso==='dime'?dim:borr;if(d.res){const l=paso==='dime'?preDime():preCuando();e[d.res]=d.res==='min'?+d.v:d.v;e.ab=l.findIndex(x=>x.k===d.res)+1}else e.ab=+d.abre;inicio();return}
+ if(d.capaIr)return irCapa(d.capaIr);
  if(d.his){verH=d.his;leyendo=null;return ve('misterio')}
  if(d.par){const p=PAR.find(x=>x.id===+d.par);abre(lugares.get(p.id)||p);return}
  if(d.barrio){borr=nuevo({b:d.barrio,...(borr.min?{min:borr.min}:{})});paso='cuando'}
@@ -1187,6 +1195,137 @@ function sigue(){
  for(const p of delPlan())if(!g.plan.ya[p.id]&&dist(pos[0],pos[1],p.la,p.lo)<60){g.plan.ya[p.id]=1;q=1}
  if(q){guarda();pintaPlan();if(delPlan().every(p=>g.plan.ya[p.id]))suena.cierre()}
 }
+/* conocer un barrio a fondo: cinco capas por barrio. Cada una se gana reconociendo algo que está ahí delante.
+   Reglas: nunca mientras habla la voz ni en un sitio de memoria, una vez al día por lugar, y fallar no quita nada */
+const CAPAS=()=>C?.capas||{},conCapas=()=>Object.keys(CAPAS()).sort((a,b)=>van(b)-van(a)||!!g.barrios[b]-!!g.barrios[a]||bonito(a).localeCompare(bonito(b),'es'));
+const tiene=(n,k)=>g.capas[n]?.[k.a],faltan=n=>CAPAS()[n].filter(k=>!tiene(n,k)),van=n=>5-faltan(n).length,elDe=k=>k.a||'Hoy';
+const sitioCapa=k=>(lugares.get(k.l)||PAR.find(p=>p.id===k.l))?.t||'',dCapa=k=>{const q=aqui();return q?dist(q[0],q[1],k.la,k.lo):null},juntoA=k=>{const d=dCapa(k);return d!==null&&d<=180+Math.min(60,gps?.p||0)};
+const VAN=['Todavía ninguna capa','Una capa de cinco','Dos capas de cinco','Tres capas de cinco','Cuatro capas de cinco','Las cinco capas'],NUM=['','un','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+const aPie=d=>{const m=Math.max(1,Math.round(d*1.3/75));return `a ${NUM[m]||m} minuto${m>1?'s':''}`};
+const TCOL=['#dba45c','#c98a4b','#8a4433','#5a332d','#39262a'];let nCol=0;
+/* el barrio cortado como un pozo: lleno lo que ya es tuyo, con puntos lo que sabías de memoria, rayado lo que falta */
+function col(n,w,h,solo){
+ let x=[...n].reduce((s,c)=>s*31+c.charCodeAt(0)|0,7);const az=()=>(x=Math.imul(x^x>>>15,2246822519)+0x9e3779b9|0,(x>>>0)/4294967296),a=h/5,id='col'+nCol++;
+ const o=CAPAS()[n].map((k,i)=>{
+  const y=i*a,t=solo?(solo===k&&{m:0}):tiene(n,k);let b=`M0 ${y}`;const p=w/4;if(i)for(let j=0;j<4;j++)b+=`Q${(p*(j+.5)).toFixed(1)} ${(y+(j%2?-1:1)*Math.min(6,a/7)*(.6+az()*.7)).toFixed(1)} ${(p*(j+1)).toFixed(1)} ${y}`;else b+=`L${w} 0`;
+  let s=`<path d="${b}L${w} ${h}L0 ${h}Z" fill="${t?TCOL[i]:'#cdb9a0'}"/>`;
+  if(!t){let l='';for(let z=-a;z<w;z+=9)l+=`M${z.toFixed(0)} ${(y+a).toFixed(1)}l${a.toFixed(1)} ${(-a).toFixed(1)}`;return s+`<path d="${l}" stroke="#8b715c" opacity=".55"/>`}
+  if(t.m){let l='';for(let z=y+12;z<y+a-4;z+=11)l+=`M8 ${z.toFixed(0)}H${w-6}`;return s+`<path d="${l}" stroke="#fff3e2" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".75"/>`}
+  for(let j=0;j<w*a/900+2;j++){const X=(6+az()*(w-14)).toFixed(0),Y=(y+a*(.3+az()*.6)).toFixed(0),e=1.6+az()*2.2,q=az(),c=i>1?'#fff3e2':'#2b1712';s+=q<.5?`<ellipse cx="${X}" cy="${Y}" rx="${(e*1.5).toFixed(1)}" ry="${e.toFixed(1)}" fill="${c}" opacity=".2"/>`:q<.75?`<path d="M${X} ${Y}l${(e*2).toFixed(1)} ${(-e).toFixed(1)} ${e.toFixed(1)} ${(e*2).toFixed(1)}Z" fill="#e9b36a" opacity=".55"/>`:`<path d="M${X} ${Y}q${(e*2).toFixed(1)} ${(-e).toFixed(1)} ${(e*4).toFixed(1)} 0" stroke="${c}" stroke-width="1.3" fill="none" opacity=".32"/>`}
+  return s}).join('');
+ return `<svg class="col" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><clipPath id="${id}"><rect width="${w}" height="${h}" rx="9"/></clipPath><g clip-path="url(#${id})">${o}</g></svg>`;
+}
+/* cuándo aparece sola: al terminar la historia de un lugar que tiene una capa, si estás allí */
+let tCapa,quedo=null;
+function trasCuento(p){
+ if(!p||p.calle||serio(p)||!C)return;clearTimeout(tCapa);
+ tCapa=setTimeout(()=>{
+  if(document.visibilityState!=='visible'){quedo={p,t:Date.now()};return}
+  if(enMomento)return trasCuento(p); // primero, la pieza que acabas de ganar
+  if(enReto()||sonando()||rumbo()||(abierto&&abierto.id!==p.id))return;
+  const hoy=new Date().toLocaleDateString('es-AR');
+  for(const n in CAPAS()){const k=faltan(n).filter(k=>k.l===p.id&&juntoA(k)).sort((a,b)=>dCapa(a)-dCapa(b))[0];if(!k)continue;const pedida=meta&&meta.k.l===p.id;if(!pedida&&g.capNo[p.id]===hoy)return;g.capNo[p.id]=hoy;guarda();suena.acerca();return reto({e:'invita',n,k:pedida?meta.k:k})}
+ },1400);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&quedo){const q=quedo;quedo=null;if(Date.now()-q.t<9e5)trasCuento(q.p)}});
+/* ir a buscar una: queda señalada en el mapa y la pregunta sale al llegar */
+let meta=null;const capaMeta=L.layerGroup().addTo(mapa);
+function ponMeta(m){meta=m;capaMeta.clearLayers();if(m)L.marker([m.k.la,m.k.lo],{title:sitioCapa(m.k),zIndexOffset:800,icon:L.divIcon({className:'',iconSize:[42,39],html:'<div class="num nace">?</div>'})}).on('click',()=>reto({e:juntoA(m.k)?'pregunta':'barrio',...m})).addTo(capaMeta)}
+function cercaMeta(){if(meta&&acompanando&&!enReto()&&!enMomento&&!sonando()&&juntoA(meta.k)&&(g.oidos[meta.k.l]||!g.voz)){const m=meta;ponMeta(null);vibra(120,'aviso');suena.acerca();reto({e:'invita',...m})}}
+function irCapa(q){
+ const [n,a]=q.split('|'),k=CAPAS()[n].find(k=>k.a===+a);if(juntoA(k))return reto({e:'pregunta',n,k});
+ if(g.misOn){g.misOn=false;guarda();avisaGuia(true)}
+ ve('mapa');ponMeta({n,k});const y=aqui();if(y)mapa.fitBounds(L.latLngBounds([y,[k.la,k.lo]]).pad(.35),{animate:false,maxZoom:17});else mapa.setView([k.la,k.lo],16);
+ if(!acompanando&&reloj===null)$('ir').click();else cartel();
+}
+function avisoCapa(){ // en Caminar: solo de un barrio empezado y si queda a unos minutos
+ const l=Object.keys(CAPAS()).filter(n=>van(n)&&van(n)<5).flatMap(n=>faltan(n).map(k=>({n,k,d:dCapa(k)}))).filter(x=>x.d!==null&&x.d<620).sort((a,b)=>a.d-b.d)[0];if(!l)return '';
+ const q=5-van(l.n),ya=juntoA(l.k);
+ return `<section class="t falta-capa" style="--f:var(--arena);--c:var(--tinta)">${col(l.n,46,112)}<div><h3>${q===1?'Te falta una capa':`Te faltan ${NUM[q]} capas`} de ${esc(bonito(l.n))}</h3><p>${q===1?'Está':'La más cercana está'} en ${esc(nombre(sitioCapa(l.k)))}, ${ya?'aquí mismo':aPie(l.d)}.</p><button class="btn osc2" type="button" data-capa-ir="${esc(l.n)}|${l.k.a}">${ya?'Buscarla':'Vamos'}</button></div></section>`;
+}
+/* el barrio por dentro */
+let verB=null;
+function porDentro(){
+ const n=verB;if(!CAPAS()[n])return ve('pasaporte');const v=van(n);
+ $('dentro').innerHTML=`<div class="cielo"><button class="volver" type="button" data-b="pasaporte">Pasaporte</button><h2>${esc(bonito(n))}</h2><p style="margin-bottom:26px">${VAN[v]}${v===5?'. Lo conoces a fondo':''}</p></div>${CAPAS()[n].map((k,i)=>{
+  const t=tiene(n,k),d=dCapa(k),s=esc(nombre(sitioCapa(k))),q=`${esc(n)}|${k.a}`;
+  return `<section class="t estrato ${t?'':'hueco'}" style="--f:${t?TCOL[i]:'#cdb9a0'};--c:${t&&i>1?'var(--crema)':'var(--tinta)'}"><b class="an">${elDe(k)}</b><div><h3>${esc(k.t)}</h3><p class="en">${s}${t?.m?'. La sabías de memoria':''}</p>${t?`<p>${esc(k.x)}</p>${k.u?`<p class="src">Fuente: <a href="${esc(k.u[1])}" target="_blank" rel="noopener">${esc(k.u[0])}</a></p>`:''}`
+   :`<div class="fila">${juntoA(k)?`<button class="btn osc2" type="button" data-capa-ir="${q}">Buscarla</button>`:d!==null&&d<3000?`<button class="btn osc2" type="button" data-capa-ir="${q}">Vamos, ${aPie(d)}</button>`:`<a class="btn osc2" href="https://www.google.com/maps/dir/?api=1&destination=${k.la},${k.lo}" target="_blank" rel="noopener">Cómo llegar</a>`}${juntoA(k)?'':`<button class="liso" type="button" data-lejos="${q}">No puedo ir</button>`}</div>`}</div></section>`}).join('')}
+ <section class="t sec-t" style="--f:var(--fondo)">${v===5?'<button class="btn ancho" type="button" data-b="carta">Enseñarlo</button>':`<p>${v?'¿Ya sabías algo más de este barrio?':'Si ya conoces este barrio, puedes contestar de memoria.'}</p><button class="btn ancho" type="button" data-b="memoria">Contestar de memoria</button>`}</section>`;
+}
+$('dentro').addEventListener('click',e=>{
+ const q=e.target.closest('button');if(!q)return;const d=q.dataset;suena.toca();
+ if(d.capaIr)return irCapa(d.capaIr);
+ if(d.lejos){const [n,a]=d.lejos.split('|');return reto({e:'pregunta',n,k:CAPAS()[n].find(k=>k.a===+a),lejos:true})}
+ if(d.b==='carta')return reto({e:'carta',n:verB});
+ if(d.b==='memoria')return memoria(verB);
+ ve(d.b);
+});
+/* las preguntas */
+let Q=null;const enReto=()=>!!Q,baraja=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function cierraReto(){Q=null;$('reto').className='';$('reto').innerHTML='';if($('v-barrio').classList.contains('on'))porDentro();else if($('v-pasaporte').classList.contains('on'))pasaporte();else if($('v-inicio').classList.contains('on'))inicio()}
+const memoria=n=>reto({e:'pregunta',n,l:faltan(n),j:0,k:faltan(n)[0],lejos:true,mem:true,si:[]});
+function reto(q){
+ Q={mal:[],...q};const {e,n,k}=Q,c=$('reto'),bt=(a,t,cl='')=>`<button class="btn ancho ${cl}" type="button" data-q="${a}">${t}</button>`,li=(a,t)=>`<button class="liso" type="button" data-q="${a}">${t}</button>`,B=n?esc(bonito(n)):'';let h='';
+ if(e==='pregunta'&&!Q.o)Q.o=baraja(Q.lejos?k.r2:k.r);
+ if(e==='invita')h=`<div class="fila arriba">${col(n,64,132)}<div><h2 id="q-t" tabindex="-1">¿Lo reconoces?</h2><p>Aquí hay una capa de ${B}. Para llevártela, encuentra algo que está delante de ti.</p></div></div>${bt('busca','Buscarla','osc2')}${li('no','Ahora no')}`;
+ else if(e==='barrio')h=`<div class="fila arriba">${col(n,64,132)}<div><h2 id="q-t" tabindex="-1">${B}</h2><p>${VAN[van(n)]}</p></div></div>${bt('dentro','Ver el barrio','osc2')}${li('no','Cerrar')}`;
+ else if(e==='elige')h=`<button class="volver" type="button" data-q="no">Pasaporte</button><h2 id="q-t" tabindex="-1">¿Qué barrio conoces?</h2><p>Te pregunto por las capas que te faltan. Sin reloj, y puedes decir que no la sabes.</p><div class="lista-b">${conCapas().filter(n=>van(n)<5).map(n=>`<button type="button" data-elige="${esc(n)}">${col(n,34,58)}<b>${esc(bonito(n))}</b></button>`).join('')}</div>`;
+ else if(e==='pregunta'){
+  const f=Q.lejos&&!Q.mem&&k.f,m=Q.mal.length,ya=Q.ya;
+  h=`<button class="volver" type="button" data-q="no">${Q.mem?'Dejarlo':'Volver'}</button><p class="de">${Q.mem?`${B}, ${Q.j+1} de ${Q.l.length}`:`${B}, ${k.a||'hoy'}`}</p>${m&&!Q.mem&&!Q.lejos?`<h2 id="q-t" tabindex="-1">Casi. Te doy una pista</h2><p class="pista">${esc(k.p)}</p><p class="otra-vez">${esc(k.q)}</p>`:`${f?`<figure><img src="${esc(f.src)}" alt="${esc(f.pie||k.t)}" onerror="this.parentNode.remove()"><figcaption>${f.a?`<b>${f.a}</b>. `:''}${pieFoto(f)}</figcaption></figure>`:''}<h2 id="q-t" tabindex="-1">${esc(Q.lejos?k.q2:k.q)}</h2>${m&&!Q.mem?'<p class="pista">Esa no era. Prueba con otra.</p>':''}`}
+  <div class="opc">${Q.o.map((t,i)=>{const no=Q.mal.includes(t),bien=ya&&t===ya&&Q.acierto;return `<button type="button" data-o="${i}" ${no||ya?'disabled':''} class="${no?'no':bien?'si':''}"><span>${esc(t)}</span>${no?'<small>Esa no era</small>':bien?'<small>Eso es</small>':''}</button>`}).join('')}</div>
+  ${Q.mem?ya||Q.pasa?`<p class="pista">${Q.acierto?esc(k.x):'Queda para el día que pases por allí.'}</p>${bt('sigue',Q.j+1<Q.l.length?'Siguiente':'Ver el resultado')}`:li('nose','No la sé')
+   :Q.lejos?`${GUIA[k.l]&&hayVoz?li('oye','Escuchar antes la historia'):''}${juntoA(k)?li('cerca','Estoy aquí, quiero buscarla'):''}`:`${li('lejos','No puedo verlo desde aquí')}${m?li('no','Dejarla para otro día'):''}`}`;
+ }else if(e==='gana'){const v=van(n);h=`<div class="fila arriba sube">${col(n,112,250,v===1?k:null)}<div><p class="de">${elDe(k)}</p><h2 id="q-t" tabindex="-1">${v===1?`Tu primera capa de ${B}`:esc(k.t)}</h2><p>${v===1?'':VAN[v]}</p></div></div><p>${esc(k.x)}</p>${v===1?`<p>${B} tiene cinco. Las otras cuatro están repartidas por el barrio.</p>`:''}${bt('no',acompanando?'Seguir caminando':'Seguir')}${li('dentro',`Ver ${B} por dentro`)}`}
+ else if(e==='completo')h=`<div class="fiesta">${col(n,150,330)}</div><h2 id="q-t" tabindex="-1">${B} ya no tiene secretos para ti</h2><p>Reconociste sus cinco capas, de ${elDe(CAPAS()[n][0]).toString().toLowerCase()} a ${CAPAS()[n][4].a}. Da igual si naciste aquí o si llegaste ayer.</p>${bt('carta','Enseñarlo')}${li('no',acompanando?'Seguir caminando':'Seguir')}`;
+ else if(e==='carta'){h=`<h2 id="q-t" class="solo-voz" tabindex="-1">Tu carta de ${B}</h2><div class="muestra" id="q-c"></div>${bt('manda','Enviarla')}${li('no','Cerrar')}`;pintaCarta(n)}
+ else if(e==='resultado'){const v=van(n),s=Q.si.length,f=faltan(n);h=`<div class="fila arriba sube">${col(n,112,250)}<div><p class="de">${B}</p><h2 id="q-t" tabindex="-1">${s?`Ya tenías ${s===1?'una capa':NUM[s]+' capas'}`:'Hoy no salió ninguna'}</h2><p>${VAN[v]}</p></div></div><p>${s?'Las que sabías de memoria llevan una línea de puntos. ':''}Te ${f.length===1?'espera una':`esperan ${NUM[f.length]}`} en ${[...new Set(f.map(k=>esc(nombre(sitioCapa(k)))))].join(', ').replace(/, ([^,]*)$/,' y $1')}.</p>${bt('dentro',`Ver ${B} por dentro`)}${li('no','Cerrar')}`}
+ c.className='on '+(e==='invita'||e==='barrio'?'baja_':e==='gana'||e==='resultado'?'cielo_':e==='completo'||e==='carta'?'noche':'tierra_');
+ c.innerHTML=`<div class="p">${h}</div>`;c.scrollTop=0;$('q-t')?.focus({preventScroll:true});
+}
+function gana(n,k,m){(g.capas[n]??={})[k.a]={m:m?1:0,c:new Date().toLocaleDateString('es-AR')};if(meta?.k===k)ponMeta(null);guarda()}
+$('reto').addEventListener('click',async ev=>{
+ if(ev.target===$('reto')&&(Q?.e==='invita'||Q?.e==='barrio'))return cierraReto();
+ const b=ev.target.closest('button');if(!b||!Q)return;const d=b.dataset,{n,k}=Q;
+ if(d.elige){suena.toca();return memoria(d.elige)}
+ if(d.o!=null){
+  const t=Q.o[d.o],bien=t===(Q.lejos?k.r2:k.r)[0];
+  if(Q.mem){if(bien){gana(n,k,true);Q.si.push(k.a);suena.brillo()}else{Q.mal.push(t);suena.piedra()}vibra(25);return reto({...Q,ya:t,acierto:bien})}
+  if(!bien){Q.mal.push(t);suena.piedra();vibra(40);return reto(Q)}
+  gana(n,k);vibra([80,60,80],'logro');if(van(n)===5){suena.cierre();return reto({e:'completo',n})}suena.sello();return reto({e:'gana',n,k});
+ }
+ suena.toca();
+ if(d.q==='no')return cierraReto();
+ if(d.q==='busca'||d.q==='cerca')return reto({e:'pregunta',n,k});
+ if(d.q==='lejos')return reto({e:'pregunta',n,k,lejos:true});
+ if(d.q==='dentro'){verB=n;return ve('barrio')}
+ if(d.q==='carta')return reto({e:'carta',n});
+ if(d.q==='manda')return mandaCarta(n);
+ if(d.q==='oye'){const p=lugares.get(k.l);return H?.p===p&&!H.fin?pausa():cuenta(p,true)}
+ if(d.q==='nose')return reto({...Q,pasa:true});
+ if(d.q==='sigue'){const j=Q.j+1;if(j<Q.l.length)return reto({...Q,k:Q.l[j],j,o:null,ya:null,acierto:false,pasa:false,mal:[]});if(van(n)===5){suena.cierre();return reto({e:'completo',n})}suena.sello();return reto({e:'resultado',n,si:Q.si})}
+});
+/* la carta para enseñar: una imagen, sin tu nombre ni dónde estás */
+let carta=null;
+async function pintaCarta(n){
+ carta=null;const c=document.createElement('canvas'),x=c.getContext('2d'),F='"Alegreya Sans","Gill Sans",system-ui,sans-serif',ks=CAPAS()[n];c.width=1080;c.height=1350;
+ try{await document.fonts.load(`800 60px ${F}`)}catch(e){}
+ const parte=(t,an)=>{const l=[''];for(const w of t.split(' ')){const p=(l[l.length-1]+' '+w).trim();x.measureText(p).width>an&&l[l.length-1]?l.push(w):l[l.length-1]=p}return l};
+ x.fillStyle='#bbcdd1';x.fillRect(0,0,1080,1350);x.fillStyle='#2b1712';x.font=`800 104px ${F}`;let y=150;for(const l of parte('Conozco '+bonito(n),920)){x.fillText(l,80,y);y+=104}
+ const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(col(n,300,760).replace('width="300" height="760"','width="600" height="1520"'));try{await i.decode();x.drawImage(i,80,y-20,300,1080-y+20)}catch(e){}
+ const y0=y-20,a=(1080-y+20)/5;ks.forEach((k,j)=>{const t=y0+a*j+a/2;x.font=`800 54px ${F}`;x.fillText(elDe(k),430,t-6);x.font=`500 40px ${F}`;let z=t+40;for(const l of parte(k.t,570).slice(0,2)){x.fillText(l,430,z);z+=42}});
+ x.fillStyle='#8a4433';x.fillRect(0,1130,1080,220);x.fillStyle='#fff3e2';x.font=`700 46px ${F}`;let z=1204;for(const l of parte(`Pregúntame qué hay detrás de «${ks[2].t}»`,920).slice(0,2)){x.fillText(l,80,z);z+=52}x.font=`500 32px ${F}`;x.fillText(`Estratos, ${C.n}`,80,1322);
+ if(Q?.e!=='carta'||Q.n!==n)return;carta=c;const im=new Image();im.alt=`Carta: Conozco ${bonito(n)}, con sus cinco capas`;im.src=c.toDataURL('image/png');$('q-c')?.append(im);
+}
+async function mandaCarta(n){
+ if(!carta)return;const u=carta.toDataURL('image/png'),m=window.webkit?.messageHandlers?.comparte; // en la app comparte el teléfono
+ if(m)return m.postMessage(u);
+ const f=new File([await new Promise(r=>carta.toBlob(r,'image/png'))],'estratos.png',{type:'image/png'});
+ if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});
+ const a=document.createElement('a');a.href=u;a.download='estratos.png';a.click();aviso('Guardé la imagen en tus descargas.');
+}
+
 empieza();
 if(!DENTRO)navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
