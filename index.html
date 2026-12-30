@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#bbcdd1">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="lib/letra.css">
-<link rel="stylesheet" href="estilo.css?v=abed57a7">
+<link rel="stylesheet" href="estilo.css?v=fe5e0c05">
 </head>
 <body>
 <div id="app">
@@ -63,7 +63,7 @@ const CERO=()=>({rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,mis:{},misOn:fal
 /* A es la app (qué ciudades tienes y tus ajustes); g, lo que llevas hecho en la ciudad abierta */
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const pon=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
-let A={ciudad:null,bajadas:{},aj:{},cat:[],...lee('estratos-app')},CLAVE=null,C=null;
+let A={ciudad:null,bajadas:{},fotos:{},aj:{},cat:[],...lee('estratos-app')},CLAVE=null,C=null;
 let g={...CERO(),casa:false,voz:true,son:true,ubi:false,...A.aj,verCalles:A.aj.calles};
 function cargaG(clave){
  CLAVE=clave;g={...CERO(),casa:false,voz:true,son:true,ubi:false,...lee(clave),...A.aj,verCalles:A.aj.calles};
@@ -293,11 +293,11 @@ function masDe(p){ // lo que la ficha cuenta además de la voz
 function hoja(){
  const p=abierto,n=capas.length;capaTapa=-1;
  const una=(k,tit,pista,cont)=>`<section class="t capa ${k===capa?'on':''}" style="--f:${tierra(k)[0]};--c:${tierra(k)[1]};--i:${k}"><button type="button" data-capa="${k}" aria-expanded="${k===capa}"><b>${tit}</b><span>${pista}</span></button><div class="c"><div>${cont}</div></div></section>`;
- const hoy=(p.img?`<img class="foto" src="${esc(p.img)}" alt="${esc(nombre(p.t))}, hoy">${p.deHoy?`<p class="src">${pieFoto(p.deHoy)}</p>`:''}`:'')+(p.intro?`<p class="tx"><b>${esc(p.intro)}</b></p>`:'')+`<p class="tx">${esc(texto(p)||(p.sinRed?'Sin conexión no puedo traer la historia de este lugar.':'Wikipedia no tiene resumen de este lugar.'))}</p>
+ const hoy=(p.img?`<img class="foto" ${srcF(p.img)} alt="${esc(nombre(p.t))}, hoy">${p.deHoy?`<p class="src">${pieFoto(p.deHoy)}</p>`:''}`:'')+(p.intro?`<p class="tx"><b>${esc(p.intro)}</b></p>`:'')+`<p class="tx">${esc(texto(p)||(p.sinRed?'Sin conexión no puedo traer la historia de este lugar.':'Wikipedia no tiene resumen de este lugar.'))}</p>
   <p class="src">${guia(p)?'Texto de Estratos a partir de ':'Fuente: '}${guia(p)?.u?`<a href="${esc(guia(p).u[1])}" target="_blank" rel="noopener">${esc(guia(p).u[0])}</a>`:`<a href="${esc(p.url||'https://es.wikipedia.org')}" target="_blank" rel="noopener">Wikipedia, ${esc(guia(p)?.a||p.fuente||p.t)}</a>`}${p.calle?'. El nombre de la calle, de OpenStreetMap.':''}</p>${masDe(p)}${!p.img&&capas.some(c=>c.f.length)?'<p class="src">No tengo una foto actual de este lugar. Las que hay están debajo.</p>':''}${n||p.calle?'':`<p class="src">${p.sinRed?'Las fotos necesitan conexión. Vuelve a abrir este lugar cuando la tengas.':'Debajo no encontré fotos antiguas todavía.'}</p>`}`;
  $('h-c').innerHTML=cieloDe(p)+una(0,'Hoy',n&&!serio(p)?'Hay más debajo':'',hoy)+capas.map((c,j)=>{
   const fondo=!!p.fotos?.length&&c.f.some(x=>x.url===p.fotos[0].url),sucia=fondo&&g.pend[p.id]&&!mia(p);if(sucia)capaTapa=j+1;
-  return una(j+1,esc(c.r||elAnio(c.a)),c.t?esc(c.t):`hace ${hoyAnio-c.a} años`,`${c.f.length?'<div class="fotos">':''}${(sucia?c.f.filter(x=>x.url===p.fotos[0].url):c.f).map(x=>`<figure>${sucia?'<div class="tapa libre">':''}<img class="foto" src="${esc(x.src)}" alt="Foto de ${x.a}" loading="lazy">${sucia?'<canvas></canvas><img class="pincel" src="arte/pincel.webp" alt=""></div>':''}<figcaption>${x.a!==c.a?`<b>${x.a}</b> · `:''}${x.pie?esc(x.pie)+'. ':''}${pieFoto(x)}</figcaption></figure>`).join('')}${c.f.length?'</div>':''}${(c.p||[]).map(t=>`<p class="tx">${esc(t)}</p>`).join('')}${fuentesDe(c.u)}${fondo&&!serio(p)&&!mia(p)?`<p class="src" id="h-n">${sucia?'Está tapada de tierra. Pásale el pincel con el dedo.':'Ve hasta allí y esta foto será tuya.'}</p>`:''}`)}).join('')+'<div style="height:40px"></div>';
+  return una(j+1,esc(c.r||elAnio(c.a)),c.t?esc(c.t):`hace ${hoyAnio-c.a} años`,`${c.f.length?'<div class="fotos">':''}${(sucia?c.f.filter(x=>x.url===p.fotos[0].url):c.f).map(x=>`<figure>${sucia?'<div class="tapa libre">':''}<img class="foto" ${srcF(x.src)} alt="Foto de ${x.a}" loading="lazy">${sucia?'<canvas></canvas><img class="pincel" src="arte/pincel.webp" alt=""></div>':''}<figcaption>${x.a!==c.a?`<b>${x.a}</b> · `:''}${x.pie?esc(x.pie)+'. ':''}${pieFoto(x)}</figcaption></figure>`).join('')}${c.f.length?'</div>':''}${(c.p||[]).map(t=>`<p class="tx">${esc(t)}</p>`).join('')}${fuentesDe(c.u)}${fondo&&!serio(p)&&!mia(p)?`<p class="src" id="h-n">${sucia?'Está tapada de tierra. Pásale el pincel con el dedo.':'Ve hasta allí y esta foto será tuya.'}</p>`:''}`)}).join('')+'<div style="height:40px"></div>';
  preparaTapa();pintaRepro();
 }
 function polvo(el){
@@ -350,7 +350,7 @@ function limpia_(){
  delete g.pend[p.id];
  if(!g.hallazgos.some(h=>h.url===f.url))g.hallazgos.unshift({id:p.id,t:p.t,a:f.a,src:f.src,url:f.url,cuando:new Date().toLocaleDateString('es-AR')});
  guarda();suena.brillo();vibra([80,60,80],'logro');$('h-n')?.remove();pintaRepro();
- setTimeout(()=>momento({arte:`<img class="img" src="${esc(f.src)}" alt="">`,t:'Ya es tuya',x:`${nombre(p.t)}, ${f.a}. Está en tu pasaporte.`,b:'Seguir',son:'sello'}),1300);
+ setTimeout(()=>momento({arte:`<img class="img" ${srcF(f.src)} alt="">`,t:'Ya es tuya',x:`${nombre(p.t)}, ${f.a}. Está en tu pasaporte.`,b:'Seguir',son:'sello'}),1300);
 }
 $('h-c').addEventListener('click',e=>{
  const b=e.target.closest('[data-capa]');if(b)return baja(+b.dataset.capa);
@@ -762,7 +762,7 @@ function pasaporte(){
  <div class="nums"><div><b>${si.length}</b><span>de ${barrios.length} barrios</span></div><div><b>${o+c}</b><span>historias oídas</span></div><div><b>${(g.m/1000).toLocaleString('es-AR',{maximumFractionDigits:1})}</b><span>km caminados</span></div></div></div>
  <div class="t sec-t entra" style="--f:var(--ocre);--c:var(--tinta)"><h3>Tus barrios</h3>${si.length?`<div class="piezas" style="margin-top:12px">${si.map((n,i)=>`<button class="pieza" type="button" data-pz="${esc(n)}" style="--i:${i}">${pieza(n)}${esc(bonito(n))}</button>`).join('')}</div>`:'<p>Cada barrio que pisas te da su pieza. La primera es la del barrio donde estés.</p>'}</div>
  ${Object.keys(CAPAS()).length?`<div class="t sec-t" style="--f:var(--arena);--c:var(--tinta)"><h3>Barrios por dentro</h3><p>${Object.keys(g.capas).length?'Cada barrio guarda cinco capas. Las rayadas son las que te faltan.':'Cada barrio guarda cinco capas. Se ganan reconociendo algo que tienes delante.'}</p><div class="cols">${conCapas().map(n=>`<button type="button" data-dentro="${esc(n)}" ${van(n)>4?'class="toda"':''}>${col(n,72,190)}<b>${esc(bonito(n))}</b><span>${van(n)} de 5</span></button>`).join('')}</div>${conCapas().some(n=>van(n)<5)?'<button class="btn osc2 ancho" type="button" data-ya="1">Ya conozco un barrio</button>':''}</div>`:''}
- <div class="t sec-t"><h3>Fotos encontradas</h3>${pend.length||g.hallazgos.length?`<p>${pend.length?(pend.length===1?'Tienes 1 foto por limpiar.':`Tienes ${pend.length} fotos por limpiar.`):'La más vieja de cada lugar que visitas.'}</p><div class="tira">${pend.map(([id,h])=>`<button class="pol sucia" type="button" data-pend="${esc(id)}"><img src="${esc(h.src)}" alt=""><b>${esc(nombre(h.t))}</b>Sin limpiar</button>`).join('')}${g.hallazgos.map((h,i)=>`<button class="pol" type="button" data-hal="${i}"><img src="${esc(h.src)}" alt="" loading="lazy"><b>${esc(nombre(h.t))}</b>${h.a}</button>`).join('')}</div>`:`<p>Llega a un lugar con fotos antiguas, cava hasta el fondo y limpia la más vieja. ${esc(C.fotos||'')}</p>`}</div>
+ <div class="t sec-t"><h3>Fotos encontradas</h3>${pend.length||g.hallazgos.length?`<p>${pend.length?(pend.length===1?'Tienes 1 foto por limpiar.':`Tienes ${pend.length} fotos por limpiar.`):'La más vieja de cada lugar que visitas.'}</p><div class="tira">${pend.map(([id,h])=>`<button class="pol sucia" type="button" data-pend="${esc(id)}"><img ${srcF(h.src)} alt=""><b>${esc(nombre(h.t))}</b>Sin limpiar</button>`).join('')}${g.hallazgos.map((h,i)=>`<button class="pol" type="button" data-hal="${i}"><img ${srcF(h.src)} alt="" loading="lazy"><b>${esc(nombre(h.t))}</b>${h.a}</button>`).join('')}</div>`:`<p>Llega a un lugar con fotos antiguas, cava hasta el fondo y limpia la más vieja. ${esc(C.fotos||'')}</p>`}</div>
  ${HIS.length?`<div class="t sec-t" style="--f:var(--marron)"><h3>Tus historias</h3>${HIS.some(hechas)?`<div class="cuentos">${HIS.filter(hechas).map(h=>tarjH(h)).join('')}</div>`:`<p>Todavía no empezaste ninguna. Hay ${HIS.length} esperándote.</p>`}</div>`:''}
  ${g.paseos.length?`<div class="t sec-t" style="--f:#4a2d2b"><h3>Tus paseos</h3><div class="tira">${g.paseos.map(p=>`<div class="pol">${dibujo(p.d)}<b>${km(p.m)}</b>${esc(p.cuando)}</div>`).join('')}</div></div>`:''}
  <div class="t sec-t" style="--f:var(--hondo)"><h3>Por descubrir</h3><p>${no.length?`Te quedan ${no.length}. Toca uno para preparar el paseo.`:'Los tienes todos.'}</p><div class="piezas" style="grid-template-columns:repeat(4,minmax(0,1fr))">${no.map(n=>`<button class="pieza no" type="button" data-falta="${esc(n)}"><span class="az"></span>${esc(bonito(n))}</button>`).join('')}</div></div>`;
@@ -783,7 +783,7 @@ function ajustes(){
  <label class="ajuste" style="border:0">Hablarme al llegar a un lugar mientras camino. Fuera de eso, la voz solo suena si tocas Escuchar<input type="checkbox" id="a-voz" ${g.voz?'checked':''}></label>
  <label class="ajuste">Sonidos<input type="checkbox" id="a-son" ${g.son!==false?'checked':''}></label>
  <label class="ajuste">Modo casa: tocar el mapa en vez del GPS, para probar sin salir<input type="checkbox" id="a-casa" ${g.casa?'checked':''}></label>
- <h3 style="margin-top:26px">Tus ciudades</h3>${A.cat.filter(x=>A.bajadas[x.id]).map(x=>`<div class="ajuste"><span><b>${esc(x.n)}</b><br>${peso(x.b)} en este teléfono</span><button class="btn sec" type="button" data-quita="${esc(x.id)}">Quitar</button></div>`).join('')}<p class="src">Al quitar una ciudad se libera su espacio. Tu pasaporte se queda guardado.</p><button class="btn sec ancho" type="button" data-otras="1">Ver todas las ciudades</button>
+ <h3 style="margin-top:26px">Tus ciudades</h3>${A.cat.filter(x=>A.bajadas[x.id]).map(x=>`<div class="ajuste"><span><b>${esc(x.n)}</b><br>${peso(x.b)} en este teléfono</span><button class="btn sec" type="button" data-quita="${esc(x.id)}">Quitar</button></div>${filaFotos(x)}`).join('')}<p class="src">Al quitar una ciudad se libera su espacio. Tu pasaporte se queda guardado.</p><button class="btn sec ancho" type="button" data-otras="1">Ver todas las ciudades</button>
  <h3 style="margin-top:26px">Empezar de cero</h3><div class="ajuste" style="border:0"><span>Borra piezas, fotos y paseos de ${esc(C.n)}</span><button class="btn sec" type="button" id="a-cero">Borrar</button></div>
  <p class="src" style="margin-top:18px">Mapa © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Historias: <a href="https://es.wikipedia.org">Wikipedia</a> (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, cada una con su autor y licencia. ${C?.fuentes||''} Bosquejo de prueba: los datos se guardan solo en este teléfono.</p></div>`;
 }
@@ -796,6 +796,7 @@ let confirma=false;
 $('ajustes').addEventListener('click',e=>{
  if(e.target.dataset.p)return ve(e.target.dataset.p);
  if(e.target.dataset.otras){paso='ciudades';return ve('inicio')}
+ if(e.target.dataset.fotos)return ajustaFotos(e.target.dataset.fotos,e.target.dataset.id);
  if(e.target.dataset.quita)return quita(A.cat.find(x=>x.id===e.target.dataset.quita));
  if(e.target.id!=='a-cero')return;
  if(!confirma){confirma=true;e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{confirma=false;if(e.target.isConnected)e.target.textContent='Borrar'},4000);return}
@@ -904,13 +905,71 @@ async function saca(id,v,arch){ // lee un archivo descargado
  const r=await (await caches.open(cajon(id,v))).match(rutaDe({id},arch));if(!r)throw Error('falta '+arch.n);return r;
 }
 const limpiaCajones=async(id,menos)=>{if(DENTRO)manda('borra',{id,quedan:menos?A.bajadas[id].archivos.map(f=>f.n+'?v='+f.v):[]});else if(window.caches)for(const k of await caches.keys())if(k.startsWith(`ciudad-${id}-`)&&k!==menos)await caches.delete(k)};
+/* las fotos se piden aparte: pesan cincuenta veces más que los textos */
+const claveFoto=u=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<u.length;i++){const c=u.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)+'.'+(/\.(png|webp|gif)$/i.exec(u)?.[1].toLowerCase()||'jpg')};
+let quiereF=false,bajaF=null; // bajaF: la bajada de fotos en marcha desde Ajustes
+const dirFoto=(id,n)=>new URL(`fotos/${id}/${n}`,location.href).href,pesoF=id=>Object.values(A.fotos?.[id]?.l||{}).reduce((s,b)=>s+b,0),cuantasF=id=>Object.keys(A.fotos?.[id]?.l||{}).length;
+const srcF=u=>{const n=u&&/^https:/.test(u)?claveFoto(u):'',ok=n&&A.fotos?.[A.ciudad]?.l[n];return ok?`src="fotos/${A.ciudad}/${n}" data-r="${esc(u)}"`:`src="${esc(u)}"`};
+document.addEventListener('error',e=>{const i=e.target,u=i.dataset?.r;if(!u)return;e.stopImmediatePropagation();delete i.dataset.r;i.src=u},true); // el teléfono la borró: la de la red
+async function fotosDe(id){
+ const b=A.bajadas[id],l=new Set();
+ for(const n of ['ciudad.json','fichas.json']){const f=b?.archivos.find(x=>x.n===n);if(f)for(const m of (await (await saca(id,b.v,f)).text()).matchAll(/"src":"(https:[^"]+)"/g))l.add(m[1])}
+ return [...l];
+}
+async function tiraFotos(id,quedan){ // sin «quedan», todas
+ const F=A.fotos?.[id];if(!F)return;const fuera=Object.keys(F.l).filter(n=>!quedan?.includes(n));if(quedan&&!fuera.length)return;
+ if(DENTRO)manda('borraFotos',{id,quedan:quedan||[]});else if(window.caches){if(!quedan)await caches.delete('fotos-'+id);else{const k=await caches.open('fotos-'+id);for(const n of fuera)await k.delete(dirFoto(id,n))}}
+ for(const n of fuera)delete F.l[n];if(!quedan)delete A.fotos[id];guarda();
+}
+/* de dos en dos y con paciencia; lo que ya bajó no se repite */
+async function traeFotos(id,senal,avisa){
+ if(!DENTRO&&!window.caches)throw Error('sin sitio');
+ const l=await fotosDe(id),F=(A.fotos??={})[id]??={l:{}};F.n=l.length;await tiraFotos(id,l.map(claveFoto));A.fotos[id]=F;
+ const k=DENTRO?null:await caches.open('fotos-'+id),cola=l.filter(u=>!F.l[claveFoto(u)]);let seguidas=0,sin=0;
+ const espera=ms=>new Promise((si,no)=>{const t=setTimeout(si,ms);senal.addEventListener('abort',()=>{clearTimeout(t);no(senal.reason)},{once:true})});
+ const una=async u=>{
+  const n=claveFoto(u);
+  for(let i=0;;i++)try{
+   senal.throwIfAborted();
+   const r=await fetch(DENTRO?`fotos/${id}/${n}?u=${encodeURIComponent(u)}`:u,{signal:senal});if(!r.ok)throw Error('red');
+   const b=await r.blob();if(!b.size)throw Error('vacía');
+   if(k)await k.put(dirFoto(id,n),new Response(b,{headers:{'Content-Type':b.type||'image/jpeg'}}));
+   F.l[n]=b.size;seguidas=0;guarda();avisa?.(cuantasF(id)/l.length);return;
+  }catch(e){
+   if(senal.aborted||e.name==='QuotaExceededError')throw e;
+   if(i<2){await espera(1500*(i+1));continue}
+   sin++;if(++seguidas>3)throw Error('red');return;
+  }
+ };
+ await Promise.all([0,1].map(async()=>{while(cola.length)await una(cola.shift())}));
+ navigator.storage?.persist?.().catch(()=>{});return sin;
+}
+function filaFotos(c){
+ if(!c.nf)return '';
+ const F=A.fotos?.[c.id],h=cuantasF(c.id),n=Math.max(F?.n||0,h)||c.nf,va=bajaF?.id===c.id;
+ const [t,b,k]=va?[`Bajando las fotos, <span id="f-n">${Math.floor(h/n*100)} %</span>`,'Parar','para']:h>=n?[`${n===1?'Su foto':`Sus ${n} fotos`} sin conexión, ${peso(pesoF(c.id))}`,'Quitar','quita']:h?[`${h} de ${n} fotos guardadas`,'Seguir','baja']:[`Ver ${n===1?'su foto':`sus ${n} fotos`} sin conexión, unos ${peso(c.bf)}`,'Bajar','baja'];
+ return `<div class="ajuste" style="border:0;padding-top:0"><span>${t}</span><button class="btn sec" type="button" data-fotos="${k}" data-id="${esc(c.id)}" aria-label="${b} fotos de ${esc(c.n)}">${b}</button></div>`;
+}
+async function ajustaFotos(k,id){
+ if(k==='para')return bajaF?.c.abort();
+ if(k==='quita'){await tiraFotos(id);ajustes();return}
+ if(bajaF)return aviso('Ya estoy bajando las fotos de otra ciudad.');
+ bajaF={id,c:new AbortController()};ajustes();let t='';
+ try{const sin=await traeFotos(id,bajaF.c.signal,x=>{const n=$('f-n');if(n)n.textContent=Math.floor(x*100)+' %'});t=sin?`Faltan ${sin} fotos. Prueba más tarde.`:'Las fotos ya están en tu teléfono.'}
+ catch(e){t=bajaF.c.signal.aborted?'':falloF(e)}
+ bajaF=null;if($('v-ajustes')?.classList.contains('on')||$('ajustes').innerHTML)ajustes();if(t)aviso(t);
+}
+const falloF=e=>e.name==='QuotaExceededError'?'No queda espacio para más fotos.':'Se cortó la conexión. Las fotos que ya bajaron están guardadas: sigue desde Ajustes.';
 async function descarga(c){
  if(!c||trayendo)return;
  trayendo=new AbortController();avance=0;falloCiu='';paso='ciudad';inicio();
  try{
-  await trae(c,trayendo.signal,x=>{avance=x;const i=document.querySelector('.baja i');if(i)i.style.width=x*100+'%';const n=$('baja-n');if(n)n.textContent=Math.floor(x*100)+' %'});
+  const total=c.b+(quiereF?c.bf:0),ver=x=>{avance=x;const i=document.querySelector('.baja i');if(i)i.style.width=x*100+'%';const n=$('baja-n');if(n)n.textContent=Math.floor(x*100)+' %'};let falta='';
+  await trae(c,trayendo.signal,x=>ver(x*c.b/total));
   navigator.storage?.persist?.().catch(()=>{});
-  A.bajadas[c.id]={v:c.v,archivos:c.archivos};trayendo=null;
+  A.bajadas[c.id]={v:c.v,archivos:c.archivos};guarda();
+  if(quiereF)try{if(await traeFotos(c.id,trayendo.signal,x=>ver((c.b+x*c.bf)/total)))falta='Algunas fotos no bajaron. Puedes seguir desde Ajustes.'}catch(e){falta=trayendo.signal.aborted?'La ciudad está lista. Las fotos que faltan se bajan desde Ajustes.':falloF(e)}
+  trayendo=null;quiereF=false;if(falta)setTimeout(()=>aviso(falta),900);
   if(C)return cambia(c);
   A.ciudad=c.id;guarda();await abreCiudad(c.id);suena.sello();vibra([100,60,160],'logro');
  }catch(e){
@@ -938,12 +997,12 @@ async function abreCiudad(id){
 /* si hay textos nuevos de tu ciudad, bajan solos y se ven la próxima vez que abras */
 async function alDia(){
  const c=A.cat.find(x=>x.id===A.ciudad),b=A.bajadas[A.ciudad];if(!c||!b||c.v===b.v)return;
- try{await trae(c);A.bajadas[c.id]={v:c.v,archivos:c.archivos};guarda();await limpiaCajones(c.id,cajon(c.id,c.v))}catch(e){}
+ try{await trae(c);A.bajadas[c.id]={v:c.v,archivos:c.archivos};guarda();await limpiaCajones(c.id,cajon(c.id,c.v));if(A.fotos?.[c.id]){A.fotos[c.id].n=(await fotosDe(c.id)).length;guarda()}}catch(e){}
 }
 let seguro='';
 async function quita(c){
  if(seguro!==c.id){seguro=c.id;const q=document.querySelector(`[data-quita="${c.id}"]`);if(q)q.textContent='¿Seguro?';setTimeout(()=>{seguro='';if(q?.isConnected)q.textContent='Quitar'},4000);return}
- seguro='';if(acompanando)para();calla();await limpiaCajones(c.id);delete A.bajadas[c.id];
+ seguro='';if(acompanando)para();calla();if(bajaF?.id===c.id)bajaF.c.abort();await limpiaCajones(c.id);await tiraFotos(c.id);delete A.bajadas[c.id];
  if(A.ciudad===c.id){A.ciudad=Object.keys(A.bajadas)[0]||null;guarda();location.reload()}else{guarda();ajustes();aviso(`${c.n} ya no ocupa sitio.`)}
 }
 async function empieza(){
@@ -981,9 +1040,9 @@ function pintaCiudad(){
  if(!elegida)return `<div class="cielo"><small>Un momento</small><h2>Buscando dónde estás…</h2><img class="arte" src="arte/ciudad.webp" alt=""></div>`;
  const c=elegida,d=aCiudad(c),p=lee(c.clave);
  return `<div class="cielo"><small>${d===null?esc(c.pais):d<30000?'Tienes cerca':`La más cercana está a ${km(d)}`}</small><h2>${esc(c.n)}</h2><p>${esc(c.x)}${p&&Object.keys(p.barrios||{}).length?' Tu pasaporte sigue guardado.':''}</p><img class="arte" src="${esc(c.arte||'arte/ciudad.webp')}" alt=""></div>`
- +(trayendo?conBarra(`<b style="font-size:26px">Descargando, <span id="baja-n">${Math.floor(avance*100)} %</span></b><div class="baja"><i style="width:${avance*100}%"></i></div>${peso(c.b)}. No cierres la app hasta que termine.`)+`<div class="ops"><button class="t op" type="button" data-i="parar" style="--f:var(--barro)"><b>Cancelar</b><span>Puedes seguir más tarde</span></button></div>`
- :(falloCiu?conBarra(esc(falloCiu)):'')+capasOp([op('bajar',falloCiu?'Volver a intentarlo':`Descargar ${esc(c.n)}`,`Ocupa ${peso(c.b)}`),...(gps?[]:[op('ubica','Usar mi ubicación','Para saber en qué ciudad estás')]),op('ciudades','Ver todas las ciudades','Por si vas a otra')])
- +'<div class="t nota">Las historias, la voz y tus paseos funcionan después sin conexión. Las calles del mapa y las fotos la necesitan.</div>');
+ +(trayendo?conBarra(`<b style="font-size:26px">Descargando, <span id="baja-n">${Math.floor(avance*100)} %</span></b><div class="baja"><i style="width:${avance*100}%"></i></div>${quiereF?'Unos '+peso(c.b+c.bf):peso(c.b)}. No cierres la app hasta que termine.`)+`<div class="ops"><button class="t op" type="button" data-i="parar" style="--f:var(--barro)"><b>Cancelar</b><span>Puedes seguir más tarde</span></button></div>`
+ :(falloCiu?conBarra(esc(falloCiu)):'')+capasOp([op('bajar',falloCiu?'Volver a intentarlo':`Descargar ${esc(c.n)}`,quiereF?`Ocupa unos ${peso(c.b+c.bf)}`:`Ocupa ${peso(c.b)}`),...(c.nf?[{...op('fotos','Incluir las fotos',`Unos ${peso(c.bf)} más, para verlas sin conexión`),s:quiereF}]:[]),...(gps?[]:[op('ubica','Usar mi ubicación','Para saber en qué ciudad estás')]),op('ciudades','Ver todas las ciudades','Por si vas a otra')])
+ +`<div class="t nota">Las historias, la voz y tus paseos funcionan después sin conexión. ${quiereF?'Las calles del mapa la necesitan.':'Las calles del mapa y las fotos la necesitan.'}</div>`);
 }
 const km=d=>d<1000?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).toLocaleString('es-AR',{maximumFractionDigits:d<10000?1:0})} km`;
 const cuentaBarrio=n=>GUIA[BID[n]]?.t||'';
@@ -999,7 +1058,7 @@ function ubica(){
 }
 let buscando=false;
 const TONOS=[['var(--ocre)','var(--tinta)'],['var(--barro)','var(--crema)'],['var(--marron)','var(--crema)'],['#4a2d2b','var(--crema)'],['var(--hondo)','var(--crema)'],['#2a1c20','var(--crema)']];
-const op=(k,t,x)=>({k,t,x}),capasOp=l=>`<div class="ops">${l.map((o,i)=>`<button class="t op ${i?'':'g'}" type="button" data-i="${o.k}" style="--f:${TONOS[i][0]};--c:${TONOS[i][1]};--i:${i}"><b>${o.t}</b><span>${o.x}</span></button>`).join('')}</div>`;
+const op=(k,t,x)=>({k,t,x}),capasOp=l=>`<div class="ops">${l.map((o,i)=>`<button class="t op ${i?'':'g'}" type="button" data-i="${o.k}"${o.s==null?'':` aria-pressed="${o.s}"`} style="--f:${TONOS[i][0]};--c:${TONOS[i][1]};--i:${i}"><b>${o.t}</b><span>${o.x}</span></button>`).join('')}</div>`;
 const CUANDO=[['ahora','Ahora'],['hoy','Hoy, más tarde'],['manana','Mañana'],['finde','El fin de semana']];
 const dia=x=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+x);return d};
 const fechaDe=k=>k==='manana'?dia(1):k==='finde'?dia((6-new Date().getDay()+7)%7):dia(0);
@@ -1156,6 +1215,7 @@ $('inicio').addEventListener('click',e=>{
  else if(d.i==='gps')return vuelveGps();
  else if(d.i==='otra'){elegida=ciudadDe(gps);if(A.bajadas[elegida.id])return cambia(elegida);paso='ciudad'}
  else if(d.i==='bajar')return descarga(elegida);
+ else if(d.i==='fotos'){quiereF=!quiereF;const y=$('v-inicio').scrollTop;inicio();$('v-inicio').scrollTop=y;$('inicio').querySelector('[data-i=fotos]')?.focus({preventScroll:true});return}
  else if(d.i==='parar'){trayendo?.abort();return}
  else if(d.i==='reintenta')return empieza();
  else if(d.ciu){elegida=A.cat.find(x=>x.id===d.ciu);if(A.bajadas[elegida.id])return cambia(elegida);paso='ciudad'}
@@ -1279,7 +1339,7 @@ function reto(q){
  else if(e==='elige')h=`<button class="volver" type="button" data-q="no">Pasaporte</button><h2 id="q-t" tabindex="-1">¿Qué barrio conoces?</h2><p>Te pregunto por las capas que te faltan. Sin reloj, y puedes decir que no la sabes.</p><div class="lista-b">${conCapas().filter(n=>van(n)<5).map(n=>`<button type="button" data-elige="${esc(n)}">${col(n,34,58)}<b>${esc(bonito(n))}</b></button>`).join('')}</div>`;
  else if(e==='pregunta'){
   const f=Q.lejos&&!Q.mem&&k.f,m=Q.mal.length,ya=Q.ya;
-  h=`<button class="volver" type="button" data-q="no">${Q.mem?'Dejarlo':'Volver'}</button><p class="de">${Q.mem?`${B}, ${Q.j+1} de ${Q.l.length}`:`${B}, ${k.a||'hoy'}`}</p>${m&&!Q.mem&&!Q.lejos?`<h2 id="q-t" tabindex="-1">Casi. Te doy una pista</h2><p class="pista">${esc(k.p)}</p><p class="otra-vez">${esc(k.q)}</p>`:`${f?`<figure><img src="${esc(f.src)}" alt="${esc(f.pie||k.t)}" onerror="this.parentNode.remove()"><figcaption>${f.a?`<b>${f.a}</b>. `:''}${pieFoto(f)}</figcaption></figure>`:''}<h2 id="q-t" tabindex="-1">${esc(Q.lejos?k.q2:k.q)}</h2>${m&&!Q.mem?'<p class="pista">Esa no era. Prueba con otra.</p>':''}`}
+  h=`<button class="volver" type="button" data-q="no">${Q.mem?'Dejarlo':'Volver'}</button><p class="de">${Q.mem?`${B}, ${Q.j+1} de ${Q.l.length}`:`${B}, ${k.a||'hoy'}`}</p>${m&&!Q.mem&&!Q.lejos?`<h2 id="q-t" tabindex="-1">Casi. Te doy una pista</h2><p class="pista">${esc(k.p)}</p><p class="otra-vez">${esc(k.q)}</p>`:`${f?`<figure><img ${srcF(f.src)} alt="${esc(f.pie||k.t)}" onerror="this.parentNode.remove()"><figcaption>${f.a?`<b>${f.a}</b>. `:''}${pieFoto(f)}</figcaption></figure>`:''}<h2 id="q-t" tabindex="-1">${esc(Q.lejos?k.q2:k.q)}</h2>${m&&!Q.mem?'<p class="pista">Esa no era. Prueba con otra.</p>':''}`}
   <div class="opc">${Q.o.map((t,i)=>{const no=Q.mal.includes(t),bien=ya&&t===ya&&Q.acierto;return `<button type="button" data-o="${i}" ${no||ya?'disabled':''} class="${no?'no':bien?'si':''}"><span>${esc(t)}</span>${no?'<small>Esa no era</small>':bien?'<small>Eso es</small>':''}</button>`}).join('')}</div>
   ${Q.mem?ya||Q.pasa?`<p class="pista">${Q.acierto?esc(k.x):'Queda para el día que pases por allí.'}</p>${bt('sigue',Q.j+1<Q.l.length?'Siguiente':'Ver el resultado')}`:li('nose','No la sé')
    :Q.lejos?`${GUIA[k.l]&&hayVoz?li('oye','Escuchar antes la historia'):''}${juntoA(k)?li('cerca','Estoy aquí, quiero buscarla'):''}`:`${li('lejos','No puedo verlo desde aquí')}${m?li('no','Dejarla para otro día'):''}`}`;

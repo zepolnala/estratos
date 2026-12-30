@@ -66,6 +66,9 @@ nav [aria-selected=true] svg{transform:translateY(-2px) scale(1.12)}
 .op{display:block;width:100%;border:0;text-align:left;padding:15px 24px 21px;min-height:76px}
 .op b{display:block;font-size:23px;font-weight:800;line-height:1.15}
 .op span{display:block;font-size:17px;line-height:1.25}
+.op[aria-pressed]{position:relative;padding-right:84px}
+.op[aria-pressed]::after{content:"";position:absolute;right:24px;top:50%;width:34px;height:34px;margin-top:-20px;border-radius:9px;border:3px solid currentColor;box-sizing:border-box}
+.op[aria-pressed=true]::after{content:"✓";background:var(--crema);color:var(--barro);border-color:var(--crema);font:800 25px/28px inherit;text-align:center}
 .op.g{padding:20px 24px 28px}.op.g b{font-size:29px}
 .entra .op,.entra .capa{animation:capa .65s var(--cae) backwards;animation-delay:calc(var(--i,0)*80ms)}
 .entra .arte{animation:brota .8s var(--cae) backwards}

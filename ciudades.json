@@ -46,7 +46,9 @@
    -58.5315,
    -34.5265,
    -58.3352
-  ]
+  ],
+  "nf": 194,
+  "bf": 40482134
  },
  {
   "id": "salta",
@@ -101,7 +103,9 @@
    -65.5085,
    -24.718,
    -65.386
-  ]
+  ],
+  "nf": 19,
+  "bf": 4104000
  },
  {
   "id": "bariloche",
@@ -156,7 +160,9 @@
    -71.588,
    -41.034,
    -71.262
-  ]
+  ],
+  "nf": 24,
+  "bf": 5184000
  },
  {
   "id": "madrid",
@@ -211,7 +217,9 @@
    40.4357,
    -3.6763
   ],
-  "arte": "ciudades/madrid/portada.webp"
+  "arte": "ciudades/madrid/portada.webp",
+  "nf": 65,
+  "bf": 14040000
  },
  {
   "id": "barcelona",
@@ -266,7 +274,9 @@
    41.4169,
    2.1996
   ],
-  "arte": "ciudades/barcelona/portada.webp"
+  "arte": "ciudades/barcelona/portada.webp",
+  "nf": 54,
+  "bf": 11664000
  },
  {
   "id": "sevilla",
@@ -326,7 +336,9 @@
    37.417,
    -5.9818
   ],
-  "arte": "ciudades/sevilla/portada.webp"
+  "arte": "ciudades/sevilla/portada.webp",
+  "nf": 46,
+  "bf": 9936000
  },
  {
   "id": "granada",
@@ -385,7 +397,9 @@
    37.2117,
    -3.5412
   ],
-  "arte": "ciudades/granada/portada.webp"
+  "arte": "ciudades/granada/portada.webp",
+  "nf": 30,
+  "bf": 6480000
  },
  {
   "id": "valencia",
@@ -444,7 +458,9 @@
    -0.3842,
    39.4821,
    -0.3195
-  ]
+  ],
+  "nf": 41,
+  "bf": 8856000
  },
  {
   "id": "malaga",
@@ -499,7 +515,9 @@
    -4.4358,
    36.7298,
    -4.3534
-  ]
+  ],
+  "nf": 40,
+  "bf": 8640000
  },
  {
   "id": "palma-de-mallorca",
@@ -554,7 +572,9 @@
    2.598,
    39.585,
    2.69
-  ]
+  ],
+  "nf": 31,
+  "bf": 6696000
  },
  {
   "id": "ushuaia",
@@ -609,7 +629,9 @@
    -68.65,
    -54.71,
    -68.05
-  ]
+  ],
+  "nf": 34,
+  "bf": 7344000
  },
  {
   "id": "el-calafate",
@@ -664,7 +686,9 @@
    -73.31,
    -49.94,
    -72.14
-  ]
+  ],
+  "nf": 21,
+  "bf": 4536000
  },
  {
   "id": "mendoza",
@@ -719,6 +743,8 @@
    -68.93,
    -32.82,
    -68.76
-  ]
+  ],
+  "nf": 27,
+  "bf": 5832000
  }
 ]
