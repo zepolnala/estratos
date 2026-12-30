@@ -665,5 +665,60 @@
    -49.94,
    -72.14
   ]
+ },
+ {
+  "id": "mendoza",
+  "n": "Mendoza",
+  "pais": "Argentina",
+  "clave": "estratos-mendoza-1",
+  "la": -32.8895,
+  "lo": -68.8445,
+  "arte": "ciudades/mendoza/portada.webp",
+  "x": "9 zonas, 65 lugares y 4 historias por capítulos, de la ciudad de 1861 a las acequias de hoy.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 38069,
+    "v": "28dc7461"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1371,
+    "v": "b1938162"
+   },
+   {
+    "n": "guia.json",
+    "b": 44200,
+    "v": "d228e110"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5336,
+    "v": "d1bec7fb"
+   },
+   {
+    "n": "fichas.json",
+    "b": 109316,
+    "v": "d5ff9ba5"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 5514,
+    "v": "49757463"
+   },
+   {
+    "n": "portada.webp",
+    "b": 66012,
+    "v": "1351bd3b"
+   }
+  ],
+  "b": 269818,
+  "v": "a08fef97",
+  "caja": [
+   -32.975,
+   -68.93,
+   -32.82,
+   -68.76
+  ]
  }
 ]
