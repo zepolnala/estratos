@@ -56,27 +56,32 @@
   "la": -24.7892,
   "lo": -65.4103,
   "arte": "ciudades/salta/portada.webp",
-  "x": "8 zonas y 38 lugares con su historia, de la plaza a la cima del San Bernardo.",
+  "x": "8 zonas, 60 lugares y 4 historias por capítulos, de la plaza a la cima del San Bernardo.",
   "archivos": [
    {
     "n": "ciudad.json",
-    "b": 713,
-    "v": "9ffe3f65"
+    "b": 32673,
+    "v": "a14d753c"
    },
    {
     "n": "barrios.json",
     "b": 4704,
-    "v": "a208c45e"
+    "v": "a7989d77"
    },
    {
     "n": "guia.json",
-    "b": 16408,
-    "v": "e4e03979"
+    "b": 29094,
+    "v": "d784b32e"
    },
    {
     "n": "paradas.json",
-    "b": 2858,
-    "v": "ca488597"
+    "b": 4464,
+    "v": "3ec0307e"
+   },
+   {
+    "n": "fichas.json",
+    "b": 81090,
+    "v": "ec56c604"
    },
    {
     "n": "piezas.webp",
@@ -89,8 +94,8 @@
     "v": "ec37d102"
    }
   ],
-  "b": 105479,
-  "v": "8e321300",
+  "b": 232821,
+  "v": "3f39f2e0",
   "caja": [
    -24.8035,
    -65.5085,
@@ -106,27 +111,32 @@
   "la": -41.1335,
   "lo": -71.3103,
   "arte": "ciudades/bariloche/portada.webp",
-  "x": "9 zonas y 36 lugares con su historia, del Centro Cívico al Llao Llao y Colonia Suiza.",
+  "x": "9 zonas, 61 lugares y 4 historias por capítulos, del Centro Cívico al Llao Llao y Colonia Suiza.",
   "archivos": [
    {
     "n": "ciudad.json",
-    "b": 721,
-    "v": "5bbfc01f"
+    "b": 34746,
+    "v": "3d68585a"
    },
    {
     "n": "barrios.json",
     "b": 1521,
-    "v": "9a4f6c05"
+    "v": "0fa8de96"
    },
    {
     "n": "guia.json",
-    "b": 15355,
-    "v": "c40a5132"
+    "b": 32636,
+    "v": "56d451e4"
    },
    {
     "n": "paradas.json",
-    "b": 2488,
-    "v": "a4c3c45f"
+    "b": 4127,
+    "v": "85e5384e"
+   },
+   {
+    "n": "fichas.json",
+    "b": 87213,
+    "v": "73765bd6"
    },
    {
     "n": "piezas.webp",
@@ -139,8 +149,8 @@
     "v": "bf5a67c3"
    }
   ],
-  "b": 105905,
-  "v": "7d1649f4",
+  "b": 246063,
+  "v": "2910766d",
   "caja": [
    -41.19,
    -71.588,
@@ -376,5 +386,284 @@
    -3.5412
   ],
   "arte": "ciudades/granada/portada.webp"
+ },
+ {
+  "id": "valencia",
+  "n": "Valencia",
+  "pais": "España",
+  "otros": [
+   "València",
+   "Valence"
+  ],
+  "clave": "estratos-valencia-1",
+  "la": 39.4699,
+  "lo": -0.3763,
+  "arte": "ciudades/valencia/portada.webp",
+  "x": "10 zonas, 79 lugares y 4 historias por capítulos, de la Lonja al Cabañal.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 45207,
+    "v": "052be457"
+   },
+   {
+    "n": "barrios.json",
+    "b": 5303,
+    "v": "f8f29eda"
+   },
+   {
+    "n": "guia.json",
+    "b": 46217,
+    "v": "b621390c"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5838,
+    "v": "05a80a04"
+   },
+   {
+    "n": "fichas.json",
+    "b": 115009,
+    "v": "3e79e292"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 13518,
+    "v": "d1c24a70"
+   },
+   {
+    "n": "portada.webp",
+    "b": 57652,
+    "v": "458f7ee4"
+   }
+  ],
+  "b": 288744,
+  "v": "911d0fbd",
+  "caja": [
+   39.4517,
+   -0.3842,
+   39.4821,
+   -0.3195
+  ]
+ },
+ {
+  "id": "malaga",
+  "n": "Málaga",
+  "pais": "España",
+  "clave": "estratos-malaga-1",
+  "la": 36.7213,
+  "lo": -4.4214,
+  "arte": "ciudades/malaga/portada.webp",
+  "x": "10 zonas, 69 lugares y 4 historias por capítulos, de la Alcazaba a los astilleros de Pedregalejo.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 41261,
+    "v": "67dc9e46"
+   },
+   {
+    "n": "barrios.json",
+    "b": 6225,
+    "v": "d82ac834"
+   },
+   {
+    "n": "guia.json",
+    "b": 42528,
+    "v": "fbe83832"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5243,
+    "v": "f49f0fc7"
+   },
+   {
+    "n": "fichas.json",
+    "b": 108396,
+    "v": "2d7838e7"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 12758,
+    "v": "2ecfc3d3"
+   },
+   {
+    "n": "portada.webp",
+    "b": 65868,
+    "v": "0e1fa558"
+   }
+  ],
+  "b": 282279,
+  "v": "8c5ed2cf",
+  "caja": [
+   36.7114,
+   -4.4358,
+   36.7298,
+   -4.3534
+  ]
+ },
+ {
+  "id": "palma-de-mallorca",
+  "n": "Palma de Mallorca",
+  "pais": "España",
+  "clave": "estratos-palma-de-mallorca-1",
+  "la": 39.5696,
+  "lo": 2.6502,
+  "arte": "ciudades/palma-de-mallorca/portada.webp",
+  "x": "12 zonas, 66 lugares y 4 historias por capítulos, de la Catedral al puerto del Molinar.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 43781,
+    "v": "1c4307fe"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1911,
+    "v": "80030e97"
+   },
+   {
+    "n": "guia.json",
+    "b": 42331,
+    "v": "167213b2"
+   },
+   {
+    "n": "paradas.json",
+    "b": 4859,
+    "v": "d7a7533e"
+   },
+   {
+    "n": "fichas.json",
+    "b": 98252,
+    "v": "b61030b0"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 6542,
+    "v": "dae7898b"
+   },
+   {
+    "n": "portada.webp",
+    "b": 70778,
+    "v": "a04ada9c"
+   }
+  ],
+  "b": 268454,
+  "v": "17532032",
+  "caja": [
+   39.5459,
+   2.598,
+   39.585,
+   2.69
+  ]
+ },
+ {
+  "id": "ushuaia",
+  "n": "Ushuaia",
+  "pais": "Argentina",
+  "clave": "estratos-ushuaia-1",
+  "la": -54.8077,
+  "lo": -68.306,
+  "arte": "ciudades/ushuaia/portada.webp",
+  "x": "11 zonas, 61 lugares y 4 historias por capítulos, entre la costa, el presidio y la montaña.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 39657,
+    "v": "d1f5ed17"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1789,
+    "v": "6de28423"
+   },
+   {
+    "n": "guia.json",
+    "b": 37122,
+    "v": "4214e73a"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5130,
+    "v": "f896af6d"
+   },
+   {
+    "n": "fichas.json",
+    "b": 100916,
+    "v": "12d71b18"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 6144,
+    "v": "bd3bef78"
+   },
+   {
+    "n": "portada.webp",
+    "b": 40968,
+    "v": "8d676328"
+   }
+  ],
+  "b": 231726,
+  "v": "1fafc2ab",
+  "caja": [
+   -54.93,
+   -68.65,
+   -54.71,
+   -68.05
+  ]
+ },
+ {
+  "id": "el-calafate",
+  "n": "El Calafate",
+  "pais": "Argentina",
+  "clave": "estratos-el-calafate-1",
+  "la": -50.3379,
+  "lo": -72.2648,
+  "arte": "ciudades/el-calafate/portada.webp",
+  "x": "9 zonas, 40 lugares y 3 historias por capítulos, de la avenida donde paraban las carretas a la pared del Perito Moreno.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 29175,
+    "v": "365df6ab"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1579,
+    "v": "c33df493"
+   },
+   {
+    "n": "guia.json",
+    "b": 25348,
+    "v": "f99e31ca"
+   },
+   {
+    "n": "paradas.json",
+    "b": 3580,
+    "v": "a3fe899e"
+   },
+   {
+    "n": "fichas.json",
+    "b": 42310,
+    "v": "490d265e"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 6414,
+    "v": "75406a3d"
+   },
+   {
+    "n": "portada.webp",
+    "b": 50914,
+    "v": "a40fb43b"
+   }
+  ],
+  "b": 159320,
+  "v": "88284660",
+  "caja": [
+   -50.585,
+   -73.31,
+   -49.94,
+   -72.14
+  ]
  }
 ]
