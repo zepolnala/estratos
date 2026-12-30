@@ -641,37 +641,37 @@
   "la": -50.3379,
   "lo": -72.2648,
   "arte": "ciudades/el-calafate/portada.webp",
-  "x": "9 zonas, 40 lugares y 3 historias por capítulos, de la avenida donde paraban las carretas a la pared del Perito Moreno.",
+  "x": "11 zonas, 60 lugares y 4 historias por capítulos, de la avenida donde paraban las carretas a la pared del Perito Moreno.",
   "archivos": [
    {
     "n": "ciudad.json",
-    "b": 29175,
-    "v": "365df6ab"
+    "b": 41488,
+    "v": "631208e6"
    },
    {
     "n": "barrios.json",
-    "b": 1579,
-    "v": "c33df493"
+    "b": 2427,
+    "v": "535fddf1"
    },
    {
     "n": "guia.json",
-    "b": 25348,
-    "v": "f99e31ca"
+    "b": 38110,
+    "v": "37219b3e"
    },
    {
     "n": "paradas.json",
-    "b": 3580,
-    "v": "a3fe899e"
+    "b": 5192,
+    "v": "6deaec78"
    },
    {
     "n": "fichas.json",
-    "b": 42310,
-    "v": "490d265e"
+    "b": 82613,
+    "v": "e68a8148"
    },
    {
     "n": "piezas.webp",
-    "b": 6414,
-    "v": "75406a3d"
+    "b": 8934,
+    "v": "63f708aa"
    },
    {
     "n": "portada.webp",
@@ -679,16 +679,16 @@
     "v": "a40fb43b"
    }
   ],
-  "b": 159320,
-  "v": "88284660",
+  "b": 229678,
+  "v": "b30a8bfa",
   "caja": [
    -50.585,
    -73.31,
-   -49.94,
-   -72.14
+   -49.7893,
+   -71.8046
   ],
-  "nf": 21,
-  "bf": 4535252
+  "nf": 38,
+  "bf": 7526846
  },
  {
   "id": "mendoza",
