@@ -186,7 +186,7 @@ async function carga([la,lo]){
   const d=await api(WP,{action:'query',list:'geosearch',gscoord:`${la}|${lo}`,gsradius:1500,gslimit:150});
   for(const p of d.query?.geosearch||[])if(!lugares.has(p.pageid))lugares.set(p.pageid,{id:p.pageid,t:p.title,la:p.lat,lo:p.lon});
   pinta();
- }catch(e){aviso('Sin conexión: no puedo traer los lugares de Wikipedia.')}
+ }catch(e){} // Wikipedia ocupada: quedan los lugares de la ciudad descargada
 }
 /* en el mapa mandan los lugares con más historia; el resto aparece al acercarte */
 function pinta(){

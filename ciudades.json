@@ -147,5 +147,234 @@
    -41.034,
    -71.262
   ]
+ },
+ {
+  "id": "madrid",
+  "n": "Madrid",
+  "pais": "España",
+  "clave": "estratos-madrid-1",
+  "la": 40.4168,
+  "lo": -3.7038,
+  "x": "9 zonas, 89 lugares y 4 historias por capítulos, de los Austrias a la Gran Vía.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 26419,
+    "v": "a2eec21b"
+   },
+   {
+    "n": "barrios.json",
+    "b": 4140,
+    "v": "0e758204"
+   },
+   {
+    "n": "guia.json",
+    "b": 48697,
+    "v": "9438b10f"
+   },
+   {
+    "n": "paradas.json",
+    "b": 6132,
+    "v": "98c67d51"
+   },
+   {
+    "n": "fichas.json",
+    "b": 114168,
+    "v": "defc842f"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 12032,
+    "v": "eabdd9f7"
+   },
+   {
+    "n": "portada.webp",
+    "b": 53840,
+    "v": "fb4c826e"
+   }
+  ],
+  "b": 265428,
+  "v": "709655b7",
+  "caja": [
+   40.405,
+   -3.7252,
+   40.4357,
+   -3.6763
+  ],
+  "arte": "ciudades/madrid/portada.webp"
+ },
+ {
+  "id": "barcelona",
+  "n": "Barcelona",
+  "pais": "España",
+  "clave": "estratos-barcelona-1",
+  "la": 41.3874,
+  "lo": 2.1686,
+  "x": "10 zonas, 70 lugares y 4 historias por capítulos, de la ciudad romana a Gaudí.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 34807,
+    "v": "786087e0"
+   },
+   {
+    "n": "barrios.json",
+    "b": 7349,
+    "v": "91bfc7c1"
+   },
+   {
+    "n": "guia.json",
+    "b": 40535,
+    "v": "ff9d81c3"
+   },
+   {
+    "n": "paradas.json",
+    "b": 4943,
+    "v": "44f8e268"
+   },
+   {
+    "n": "fichas.json",
+    "b": 108807,
+    "v": "c85ee35d"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 13790,
+    "v": "55030e29"
+   },
+   {
+    "n": "portada.webp",
+    "b": 61986,
+    "v": "3b1c6ca7"
+   }
+  ],
+  "b": 272217,
+  "v": "2ad3a784",
+  "caja": [
+   41.352,
+   2.1421,
+   41.4169,
+   2.1996
+  ],
+  "arte": "ciudades/barcelona/portada.webp"
+ },
+ {
+  "id": "sevilla",
+  "n": "Sevilla",
+  "pais": "España",
+  "otros": [
+   "Seville",
+   "Séville",
+   "Siviglia"
+  ],
+  "clave": "estratos-sevilla-1",
+  "la": 37.3886,
+  "lo": -5.9953,
+  "x": "12 zonas, 78 lugares y 4 historias por capítulos, del alminar a la Expo.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 36959,
+    "v": "5161b1e2"
+   },
+   {
+    "n": "barrios.json",
+    "b": 6245,
+    "v": "88b59829"
+   },
+   {
+    "n": "guia.json",
+    "b": 46663,
+    "v": "3be9a81b"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5578,
+    "v": "6a597bd2"
+   },
+   {
+    "n": "fichas.json",
+    "b": 116322,
+    "v": "3e94f148"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 14214,
+    "v": "80ec1a3b"
+   },
+   {
+    "n": "portada.webp",
+    "b": 58976,
+    "v": "0ac072d3"
+   }
+  ],
+  "b": 284957,
+  "v": "5bafe219",
+  "caja": [
+   37.369,
+   -6.017,
+   37.417,
+   -5.9818
+  ],
+  "arte": "ciudades/sevilla/portada.webp"
+ },
+ {
+  "id": "granada",
+  "n": "Granada",
+  "pais": "España",
+  "otros": [
+   "Grenade",
+   "Garnata"
+  ],
+  "clave": "estratos-granada-1",
+  "la": 37.1765,
+  "lo": -3.5979,
+  "x": "8 zonas, 66 lugares y 4 historias por capítulos, de la Alhambra al Sacromonte.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 35387,
+    "v": "60adf561"
+   },
+   {
+    "n": "barrios.json",
+    "b": 8373,
+    "v": "d46a14cc"
+   },
+   {
+    "n": "guia.json",
+    "b": 39400,
+    "v": "b0b8c06c"
+   },
+   {
+    "n": "paradas.json",
+    "b": 4582,
+    "v": "ccf3fed4"
+   },
+   {
+    "n": "fichas.json",
+    "b": 89681,
+    "v": "b9b58fa1"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 10970,
+    "v": "0c616260"
+   },
+   {
+    "n": "portada.webp",
+    "b": 55282,
+    "v": "eb4199fc"
+   }
+  ],
+  "b": 243675,
+  "v": "09c80e6a",
+  "caja": [
+   37.16,
+   -3.6099,
+   37.2117,
+   -3.5412
+  ],
+  "arte": "ciudades/granada/portada.webp"
  }
 ]
