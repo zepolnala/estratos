@@ -746,5 +746,62 @@
   ],
   "nf": 27,
   "bf": 5832000
+ },
+ {
+  "id": "toledo",
+  "n": "Toledo",
+  "pais": "España",
+  "clave": "estratos-toledo-1",
+  "la": 39.8581,
+  "lo": -4.0226,
+  "arte": "ciudades/toledo/portada.webp",
+  "x": "10 zonas, 67 lugares y 4 historias por capítulos, del Tajo a la Vega Baja.",
+  "archivos": [
+   {
+    "n": "ciudad.json",
+    "b": 38998,
+    "v": "db017e6e"
+   },
+   {
+    "n": "barrios.json",
+    "b": 1582,
+    "v": "55183313"
+   },
+   {
+    "n": "guia.json",
+    "b": 40968,
+    "v": "c2c500d4"
+   },
+   {
+    "n": "paradas.json",
+    "b": 5467,
+    "v": "a9437a51"
+   },
+   {
+    "n": "fichas.json",
+    "b": 104189,
+    "v": "323d9676"
+   },
+   {
+    "n": "piezas.webp",
+    "b": 5782,
+    "v": "4ad9518d"
+   },
+   {
+    "n": "portada.webp",
+    "b": 53900,
+    "v": "874ff96d"
+   }
+  ],
+  "b": 250886,
+  "v": "84e76bb1",
+  "nf": 40,
+  "bf": 8640000,
+  "caja": [
+   39.844,
+   -4.048,
+   39.8705,
+   -4.002
+  ]
  }
 ]
