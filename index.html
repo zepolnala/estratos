@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#bbcdd1">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="lib/letra.css">
-<link rel="stylesheet" href="estilo.css?v=c8295624">
+<link rel="stylesheet" href="estilo.css?v=b588a31f">
 </head>
 <body>
 <div id="app">
@@ -391,7 +391,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('momento').classList.co
 
 /* el botón de atrás de Android: cierra lo que esté encima o vuelve a la primera pestaña; false si ya no hay adónde volver */
 if(DENTRO)window.atras=()=>{
- if($('momento').classList.contains('on'))$('m-b').click();else if(enReto())cierraReto();else if(abierto)cierra();else if(!$('v-inicio').classList.contains('on'))document.querySelector('nav [data-v=inicio]').click();else return false;
+ if($('momento').classList.contains('on'))$('m-b').click();else if(enReto())cierraReto();else if(abierto)cierra();else if(!$('v-inicio').classList.contains('on'))document.querySelector('nav [data-v=inicio]').click();else if(paso==='cuenta'&&cuM&&!cuB){cuM=cuE='';pintaCuenta()}else return false;
  return true;
 };
 
@@ -804,9 +804,9 @@ function ajustes(){
  <label class="ajuste" style="border:0">Hablarme al llegar a un lugar mientras camino. Fuera de eso, la voz solo suena si tocas Escuchar<input type="checkbox" id="a-voz" ${g.voz?'checked':''}></label>
  <label class="ajuste">Sonidos<input type="checkbox" id="a-son" ${g.son!==false?'checked':''}></label>
  <label class="ajuste">Modo casa: tocar el mapa en vez del GPS, para probar sin salir<input type="checkbox" id="a-casa" ${g.casa?'checked':''}></label>
- <h3 style="margin-top:26px">Tus ciudades</h3>${A.cat.filter(x=>A.bajadas[x.id]).map(x=>`<div class="ajuste"><span><b>${esc(conPais(x))}</b><br>${peso(x.b)} en este teléfono</span><button class="btn sec" type="button" data-quita="${esc(x.id)}">Quitar</button></div>${filaFotos(x)}`).join('')}<p class="src">Al quitar una ciudad se libera su espacio. Tu pasaporte se queda guardado.</p><button class="btn sec ancho" type="button" data-otras="1">Ver todas las ciudades</button>
+ ${ajusteCuenta()}<h3 style="margin-top:26px">Tus ciudades</h3>${A.cat.filter(x=>A.bajadas[x.id]).map(x=>`<div class="ajuste"><span><b>${esc(conPais(x))}</b><br>${peso(x.b)} en este teléfono</span><button class="btn sec" type="button" data-quita="${esc(x.id)}">Quitar</button></div>${filaFotos(x)}`).join('')}<p class="src">Al quitar una ciudad se libera su espacio. Tu pasaporte se queda guardado.</p><button class="btn sec ancho" type="button" data-otras="1">Ver todas las ciudades</button>
  <h3 style="margin-top:26px">Empezar de cero</h3><div class="ajuste" style="border:0"><span>Borra piezas, fotos y paseos de ${esc(C.n)}</span><button class="btn sec" type="button" id="a-cero">Borrar</button></div>
- <p class="src" style="margin-top:18px">Mapa © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Historias: <a href="https://es.wikipedia.org">Wikipedia</a> (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, cada una con su autor y licencia. ${C?.fuentes||''} Bosquejo de prueba: los datos se guardan solo en este teléfono.</p></div>`;
+ <p class="src" style="margin-top:18px">Mapa © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Historias: <a href="https://es.wikipedia.org">Wikipedia</a> (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, cada una con su autor y licencia. ${C?.fuentes||''} Bosquejo de prueba: lo que caminas se guarda solo en este teléfono.</p></div>`;
 }
 $('ajustes').addEventListener('change',e=>{
  if(e.target.id==='a-voz')ponVoz(e.target.checked)
@@ -1013,7 +1013,7 @@ async function abreCiudad(id){
  $('b-n').innerHTML=`<b>${esc(C.n)}</b>${cuantos()}`;
  mapa.setView([C.la,C.lo],15);
  for(const z of barrios)L.polygon(z.g.map(p=>p.map(r=>r.map(([lo,la])=>[la,lo]))),{pane:'papel',interactive:false,color:'#b98d5c',weight:2,fillColor:'#f3e3c5',fillOpacity:1}).addTo(capaPapel);
- paso='casa';ultPaso='';ponLosas();
+ if(paso!=='cuenta')paso='casa';ultPaso='';ponLosas();
  if(gps)usaGps(true);else if(g.ubi)ubica();mirar();
  guarda();pinta();pintaPlan();inicio();avisaGuia(true);manda('listo');
 }
@@ -1029,13 +1029,14 @@ async function quita(c){
  if(A.ciudad===c.id){A.ciudad=Object.keys(A.bajadas)[0]||null;guarda();location.reload()}else{guarda();ajustes();aviso(`${conPais(c)} ya no ocupa sitio.`)}
 }
 async function empieza(){
+ if(!Cu&&!A.sinCuenta||vueltaG)paso='cuenta';miraVuelta();
  const cat=fetch('ciudades.json',{cache:'no-cache',signal:AbortSignal.timeout?.(10000)}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{A.cat=d;pon('estratos-app',A);return true}).catch(()=>false);
  inicio();
  if(A.ciudad&&A.bajadas[A.ciudad])try{await abreCiudad(A.ciudad);if(await cat){alDia();inicio()}return}catch(e){delete A.bajadas[A.ciudad];A.ciudad=null;C=null} // el teléfono la borró: se vuelve a ofrecer
  const ok=await cat;if(C)return;
  falloCiu=ok||A.cat.length?'':'Necesito conexión para traer la lista de ciudades.';
  const con=A.cat.find(c=>lee(c.clave)); // ya llevas algo hecho en una: directo a ella
- if(con&&paso==='hola'){elegida=con;paso='ciudad'}else if(paso==='ciudad'&&!elegida)elegida=gps?laCercana():null;
+ if(con&&(paso==='hola'||paso==='cuenta')){elegida=con;if(paso==='hola')paso='ciudad'}else if(paso==='ciudad'&&!elegida)elegida=gps?laCercana():null;
  inicio();
 }
 /* con doscientas ciudades no se desliza: se escribe. Vale sin tildes, por país y por cómo se llama en otros idiomas */
@@ -1090,8 +1091,98 @@ function dicho(iso){
  return n<0?'pendiente':n===0?'hoy':n===1?'mañana':'el '+new Date(iso).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
 }
 const mayus=s=>s[0].toUpperCase()+s.slice(1);
+/* la cuenta: con Google o con correo. Los usuarios viven en Firebase; lo que caminas no sale del teléfono.
+   Esta clave no es secreta: solo dice a qué proyecto se habla */
+const FB='AIzaSyDMqPBTtroz0b5hWhZNvwZYo832Zq7b0fo',GID='698624368551-m8tp0dqnla06p75p6pm37fp67iafvrsk.apps.googleusercontent.com';
+const VUELTA_G=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.origin+'/entra.html':'https://zepolnala.github.io/estratos/entra.html';
+let Cu=lee('estratos-cuenta'),cuM='',cuE='',cuB='',cuV={n:'',c:''},cuDe='inicio',cuSeg=false,vueltaG=null;
+try{vueltaG=sessionStorage.getItem('estratos-vuelta');sessionStorage.removeItem('estratos-vuelta')}catch(e){}
+const FALLOS={red:'No hay conexión. Prueba otra vez en un momento.',EMAIL_EXISTS:'Ese correo ya tiene cuenta. Entra con tu contraseña o con Google.',INVALID_LOGIN_CREDENTIALS:'El correo o la contraseña no coinciden.',INVALID_PASSWORD:'El correo o la contraseña no coinciden.',EMAIL_NOT_FOUND:'El correo o la contraseña no coinciden.',INVALID_EMAIL:'Revisa el correo: parece que le falta algo.',WEAK_PASSWORD:'Elige una contraseña de 8 letras o números, por lo menos.',PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Elige una contraseña más larga.',TOO_MANY_ATTEMPTS_TRY_LATER:'Demasiados intentos seguidos. Espera unos minutos.',USER_DISABLED:'Esta cuenta está desactivada.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Por seguridad, sal, vuelve a entrar y bórrala entonces.',confirma:'Ese correo ya tiene cuenta. Entra con tu contraseña.',google:'Google no completó la entrada. Prueba otra vez.'};
+const falloC=e=>FALLOS[e.message]||'No pude hacerlo. Prueba otra vez en un momento.';
+async function pideFB(u,x,tipo='application/json'){
+ let d;try{d=await (await fetch(u+'?key='+FB,{method:'POST',headers:{'Content-Type':tipo,...(tipo==='application/json'?{'X-Firebase-Locale':'es'}:{})},body:x,signal:AbortSignal.timeout?.(15000)})).json()}catch(e){throw Error('red')}
+ if(d.error)throw Error(String(d.error.message||'').split(' ')[0]);return d;
+}
+const fb=(m,x)=>pideFB('https://identitytoolkit.googleapis.com/v1/accounts:'+m,JSON.stringify(x));
+const llave=async()=>(await pideFB('https://securetoken.googleapis.com/v1/token','grant_type=refresh_token&refresh_token='+encodeURIComponent(Cu.r),'application/x-www-form-urlencoded')).id_token;
+function dentroCu(d,n){Cu={id:d.localId,c:d.email||'',n:d.displayName||n||'',r:d.refreshToken};pon('estratos-cuenta',Cu);cuV={n:'',c:''};cuM=cuE=cuB='';suena.sello();aviso(Cu.n?`Hola, ${Cu.n.split(' ')[0]}.`:'Ya estás dentro.');saleCuenta()}
+function saleCuenta(){cuM=cuE=cuB='';if(cuDe==='ajustes'&&C){cuDe='inicio';paso='casa';ve('ajustes');return}paso=C?'casa':elegida?'ciudad':'hola';ve('inicio')}
+const claveDe=()=>{const a=crypto.getRandomValues(new Uint8Array(24));return btoa(String.fromCharCode(...a)).replace(/\W/g,'')+a[0]};
+async function conGoogle(){
+ cuB='google';cuE='';pintaCuenta();
+ try{
+  const n=claveDe(),s=(N?'app.':'web.')+claveDe(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  pon('estratos-google',{n,s,t:Date.now(),de:cuDe});
+  const u='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GID,redirect_uri:VUELTA_G,response_type:'id_token',scope:'openid email profile',nonce:h,state:s,prompt:'select_account',hl:'es'});
+  if(N)manda('entra',{u});else location.href=u;
+ }catch(e){cuB='';cuE=FALLOS.google;pintaCuenta()}
+}
+/* la respuesta solo vale si la pidió este teléfono hace un momento */
+window.vuelveGoogle=async f=>{
+ const g_=lee('estratos-google');localStorage.removeItem('estratos-google');if(paso!=='cuenta'){paso='cuenta';ve('inicio')}
+ const p=new URLSearchParams(f||'');if(g_?.de)cuDe=g_.de;
+ if(!f||p.get('error')==='access_denied'){cuB='';pintaCuenta();return}
+ if(!g_||p.get('state')!==g_.s||Date.now()-g_.t>9e5||!p.get('id_token')){cuB='';cuE=FALLOS.google;pintaCuenta();return}
+ cuB='vuelta';pintaCuenta();
+ try{const d=await fb('signInWithIdp',{postBody:new URLSearchParams({id_token:p.get('id_token'),providerId:'google.com',nonce:g_.n}).toString(),requestUri:'http://localhost',returnSecureToken:true});if(!d.idToken)throw Error('confirma');dentroCu(d)}
+ catch(e){cuB='';cuE=e.message==='red'||FALLOS[e.message]?falloC(e):FALLOS.google;pintaCuenta()}
+};
+/* si cierras Google sin entrar, el botón vuelve a servir */
+const sinGoogle=()=>setTimeout(()=>{if(cuB==='google'&&document.visibilityState==='visible'){cuB='';if(paso==='cuenta')pintaCuenta()}},1500);
+addEventListener('pageshow',e=>{if(e.persisted)sinGoogle()});document.addEventListener('visibilitychange',()=>{if(cuB==='google'&&document.visibilityState==='visible')sinGoogle()});
+function miraVuelta(){
+ if(vueltaG){const f=vueltaG;vueltaG=null;vuelveGoogle(f);return}
+ if(Cu)llave().catch(e=>{if(/^(TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN)$/.test(e.message)){Cu=null;localStorage.removeItem('estratos-cuenta')}}); // la cuenta se borró o se cerró en otro sitio
+}
+async function enviaCuenta(f){
+ const v=k=>f.elements[k]?.value.trim()||'',n=v('n'),c=v('c'),k=f.elements.k?.value||'';cuV={n,c};
+ cuE=!/^\S+@\S+\.\S+$/.test(c)?FALLOS.INVALID_EMAIL:cuM==='crea'&&!n?'Escribe tu nombre.':cuM==='crea'&&k.length<8?FALLOS.WEAK_PASSWORD:cuM==='entra'&&!k?'Escribe tu contraseña.':'';
+ if(cuE){pintaCuenta();return}
+ cuB='correo';pintaCuenta();
+ try{
+  if(cuM==='olvido'){await fb('sendOobCode',{requestType:'PASSWORD_RESET',email:c}).catch(e=>{if(e.message!=='EMAIL_NOT_FOUND')throw e});cuB='';cuM='enviado';pintaCuenta();return}
+  if(cuM==='entra')return dentroCu(await fb('signInWithPassword',{email:c,password:k,returnSecureToken:true}));
+  const d=await fb('signUp',{email:c,password:k,returnSecureToken:true});
+  await fb('update',{idToken:d.idToken,displayName:n}).catch(()=>{});fb('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:d.idToken}).catch(()=>{});dentroCu(d,n);
+ }catch(e){cuB='';cuE=falloC(e);pintaCuenta()}
+}
+const GOO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+function pintaCuenta(){
+ const c=$('inicio'),k=[cuM,cuE,cuB].join('|');if(!c)return;if(c.querySelector('.cuenta')?.dataset.k===k)return; // no se repinta mientras escribes
+ const campo=(id,rot,tipo,mas)=>`<label>${rot}<input name="${id}" type="${tipo}" ${mas}></label>`,mal=cuE?`<p class="mal" role="alert">${esc(cuE)}</p>`:'',boton=(t,n)=>`<button class="btn ancho" type="submit" ${cuB?'disabled':''}>${cuB?n:t}</button>`;
+ const correo=campo('c','Correo','email',`value="${esc(cuV.c)}" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"`);
+ const T={'':'Entra en Estratos',crea:'Crea tu cuenta',entra:'Entra con tu correo',olvido:'Cambia tu contraseña',enviado:'Mira tu correo'}[cuM];
+ const m=cuM===''?`${mal}<button class="btn goo ancho" type="button" data-cu="google" ${cuB?'disabled':''}>${GOO}${cuB==='vuelta'?'Entrando…':cuB?'Abriendo Google…':'Continuar con Google'}</button>
+   <button class="btn ancho" type="button" data-cu="crea">Crear una cuenta con mi correo</button><button class="btn sec ancho" type="button" data-cu="entra">Ya tengo cuenta</button>
+   <button class="lazo" type="button" data-cu="sin">Seguir sin cuenta</button><p class="src">De tu cuenta guardamos tu nombre y tu correo. Tu ubicación y lo que caminas se quedan en este teléfono. Puedes borrarla cuando quieras, en Ajustes.</p>`
+  :cuM==='enviado'?`<p>Si hay una cuenta con ${esc(cuV.c)}, te llega un mensaje para elegir otra contraseña. Mira también en el correo no deseado.</p><button class="btn ancho" type="button" data-cu="entra">Volver a entrar</button>`
+  :`<form novalidate>${cuM==='olvido'?'<p>Escribe tu correo y te mando un enlace para elegir otra.</p>':''}${cuM==='crea'?campo('n','Tu nombre','text',`value="${esc(cuV.n)}" autocomplete="name" autocapitalize="words" maxlength="60"`):''}${correo}${cuM==='olvido'?'':campo('k',cuM==='crea'?'Contraseña, de 8 letras o números':'Contraseña','password',`autocomplete="${cuM==='crea'?'new-password':'current-password'}"`)}${mal}
+   ${cuM==='crea'?boton('Crear mi cuenta','Creándola…'):cuM==='entra'?boton('Entrar','Entrando…')+'<button class="lazo" type="button" data-cu="olvido">Olvidé mi contraseña</button>':boton('Mandarme el enlace','Mandándolo…')}</form>`;
+ const antes=cuM===''||c.querySelector('.cuenta')?.dataset.m!==cuM;
+ c.innerHTML=`<div class="cielo">${cuM?'<button class="volver" type="button" data-cu="">Volver</button>':cuDe==='ajustes'?'<button class="volver" type="button" data-cu="ajustes">Ajustes</button>':'<small>Estratos</small>'}<h2 ${cuM?'style="margin-bottom:24px"':''}>${T}</h2>${cuM?'':'<p>Con tu cuenta te llamamos por tu nombre.</p><img class="arte" src="arte/ciudad.webp" alt="">'}</div><div class="t cuerpo cuenta" data-k="${esc(k)}" data-m="${cuM}">${m}</div>`;ultH=ultPaso='';
+ if(antes)$('v-inicio').scrollTop=0;
+}
+$('inicio').addEventListener('click',e=>{
+ const q=e.target.closest('[data-cu]');if(!q||cuB)return;e.stopImmediatePropagation();const k=q.dataset.cu;suena.toca();
+ if(k==='google')return conGoogle();
+ if(k==='sin'){A.sinCuenta=1;pon('estratos-app',A);return saleCuenta()}
+ if(k==='ajustes')return saleCuenta();
+ const f=$('inicio').querySelector('form');if(f)cuV={n:f.elements.n?.value||cuV.n,c:f.elements.c?.value||''};cuM=k;cuE='';pintaCuenta();
+});
+$('inicio').addEventListener('submit',e=>{e.preventDefault();document.activeElement?.blur();if(!cuB)enviaCuenta(e.target)});
+const ajusteCuenta=()=>`<h3 style="margin-top:26px">Tu cuenta</h3>`+(Cu?`<div class="ajuste" style="border:0"><span><b>${esc(Cu.n||'Tu cuenta')}</b><br>${esc(Cu.c)}</span><button class="btn sec" type="button" data-cuenta="sale">Salir</button></div><div class="ajuste"><span>Borrar mi cuenta. Lo que caminaste se queda en este teléfono</span><button class="btn sec" type="button" data-cuenta="borra">Borrar</button></div>`:'<button class="btn sec ancho" type="button" data-cuenta="entra">Entrar o crear una cuenta</button>');
+$('ajustes').addEventListener('click',async e=>{
+ const q=e.target.closest('[data-cuenta]');if(!q)return;e.stopImmediatePropagation();const k=q.dataset.cuenta;suena.toca();
+ if(k==='entra'){cuDe='ajustes';cuM=cuE='';paso='cuenta';return ve('inicio')}
+ const fuera=t=>{Cu=null;localStorage.removeItem('estratos-cuenta');A.sinCuenta=1;pon('estratos-app',A);ajustes();aviso(t)};
+ if(k==='sale')return fuera('Saliste de tu cuenta.');
+ if(!cuSeg){cuSeg=true;q.textContent='¿Seguro?';setTimeout(()=>{cuSeg=false;if(q.isConnected&&q.textContent==='¿Seguro?')q.textContent='Borrar'},4000);return}
+ cuSeg=false;q.disabled=true;q.textContent='Borrando…';
+ try{await fb('delete',{idToken:await llave()});fuera('Tu cuenta está borrada.')}catch(x){aviso(falloC(x));ajustes()}
+});
 const cab=(atras,rot,dentro)=>`<div class="cielo"><button class="volver" type="button" data-i="${atras}">${rot}</button>${dentro}</div>`;
 function inicio(){
+ if(paso==='cuenta')return pintaCuenta();
  const c=$('inicio');if(!c||document.activeElement?.id==='busca')return;
  const b=gps&&barrioEn(gps.la,gps.lo);let h='';
  if(!C&&!['hola','ciudad','ciudades'].includes(paso))paso='hola';

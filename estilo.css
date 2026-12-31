@@ -82,6 +82,14 @@ nav [aria-selected=true] svg{transform:translateY(-2px) scale(1.12)}
 #ciu-l{background:var(--fondo);position:relative;padding-bottom:1px}#ciu-l .quieta *,#ciu-l .quieta{animation:none!important}#ciu-l u{text-decoration-thickness:3px;text-underline-offset:4px}
 .solo-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 #busca{width:100%;font:inherit;border:2px solid var(--linea);border-radius:12px;padding:12px 14px;background:#fff8ed;color:inherit}
+/* la cuenta */
+.cuenta label{display:block;font-weight:700;margin-bottom:14px}
+.cuenta input{display:block;width:100%;margin-top:6px;font:inherit;font-weight:500;font-size:19px;min-height:54px;border:2px solid var(--linea);border-radius:12px;padding:10px 14px;background:#fff8ed;color:inherit}
+.cuenta input:focus{border-color:var(--barro);outline:0}
+.cuenta .mal{border-left:5px solid var(--barro);padding:4px 0 4px 12px;font-weight:700}
+.goo{background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:12px;border:2px solid var(--linea)}.goo svg{width:22px;height:22px}
+.cuenta .btn:disabled{opacity:.6}
+.lazo{display:block;width:100%;min-height:52px;margin-top:8px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 /* descarga de una ciudad */
 .baja{height:22px;border-radius:11px;background:#0004;overflow:hidden;margin:14px 0 8px;box-shadow:inset 0 2px 4px #0005}
 .baja i{display:block;height:100%;width:0;background:var(--oro) var(--grano);transition:width .25s}
