@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#bbcdd1">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="lib/letra.css">
-<link rel="stylesheet" href="estilo.css?v=28e583d7">
+<link rel="stylesheet" href="estilo.css?v=c8295624">
 </head>
 <body>
 <div id="app">
@@ -59,7 +59,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DENTRO=!!window.estratosDentro;
 const WP='https://es.wikipedia.org/w/api.php',CM='https://commons.wikimedia.org/w/api.php';
 const api=(base,p)=>fetch(base+'?'+new URLSearchParams({...p,format:'json',origin:'*'}),{signal:AbortSignal.timeout?.(12000)}).then(r=>r.json()).then(j=>{if(j.error)throw Error(j.error.code);return j}); // «ocupado» llega con un 200: es un fallo, no una respuesta vacía
-const CERO=()=>({rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,mis:{},misOn:false,calles:{},pend:{},paseos:[],plan:null,capas:{},capNo:{}});
+const CERO=()=>({rastro:[],barrios:{},oidos:{},hallazgos:[],m:0,mis:{},misOn:false,calles:{},pend:{},paseos:[],plan:null,capas:{},capNo:{},vistos:{}});
 /* A es la app (qué ciudades tienes y tus ajustes); g, lo que llevas hecho en la ciudad abierta */
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const pon=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
@@ -141,6 +141,13 @@ const llega=(la,lo,p)=>{if(p>100)return null;const b=barrioEn(la,lo);return b&&!
 /* donde ya estuviste queda marcado para siempre, lo hayas escuchado o no. Oír un relato desde lejos no es haber ido */
 const fui=p=>!!g.idos?.[p.id],hoyEs=()=>new Date().toLocaleDateString('es-AR');
 function marcaIdo(p){if(fui(p))return false;(g.idos??={})[p.id]=hoyEs();return true}
+/* lo que ya abriste o escuchaste sale a rayas; donde ya estuviste, a rayas y en verde */
+const vi=p=>!!(g.vistos[p.id]||g.oidos[p.id]),deVisto=p=>fui(p)?'visto ido':vi(p)?'visto':'',diVisto=p=>fui(p)?'Ya estuviste':g.oidos[p.id]?'Ya lo escuchaste':vi(p)?'Ya lo viste':'';
+function marcaVisto(p){
+ if(p.calle||p.id==null||g.vistos[p.id])return;g.vistos[p.id]=1;guarda();pinta();
+ for(const e of document.querySelectorAll('.pasos [data-par]'))if(+e.dataset.par===p.id)e.classList.add('visto');
+ pintaPlan();refresca(true); // debajo de la ficha: al cerrarla ya está marcado
+}
 function estuvo(la,lo,p){let n=0;if(p<=60)for(const x of PAR)if(Math.abs(x.la-la)<.001&&dist(la,lo,x.la,x.lo)<60&&marcaIdo(x))n++;return n}
 const oyo=p=>{g.oidos[p.id]=1;if(pos&&precis<=100&&dist(pos[0],pos[1],p.la,p.lo)<80)marcaIdo(p)};
 function recuperaIdos(){ // la primera vez, con el camino que ya tenías guardado
@@ -208,7 +215,7 @@ function pinta(){
  const l=[...lugares.values()].filter(p=>!plan.has(p.id)&&(fui(p)||visto(p)&&(p.f!=null||z>=17))).sort((a,b)=>fui(b)-fui(a)||(b.f||0)-(a.f||0)); // los visitados van primero: ninguno los tapa
  for(const p of l){
   const q=mapa.project([p.la,p.lo],z),si=fui(p),lejosDe=p.f!=null?64:84;if(ya.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<(si?20:o.si?44:lejosDe)))continue;q.si=si;ya.push(q);
-  L.marker([p.la,p.lo],{title:p.t+(si?', ya estuviste':''),zIndexOffset:si?300:0,icon:L.divIcon({className:'',iconSize:[44,44],html:`<div class="pto ${si?'v':g.oidos[p.id]?'y':''} ${p.f>14?'f':''}"></div>`})}).on('click',()=>abre(p)).addTo(capaLugares);
+  L.marker([p.la,p.lo],{title:[p.t,diVisto(p).toLowerCase()].filter(Boolean).join(', '),zIndexOffset:si?300:0,icon:L.divIcon({className:'',iconSize:[44,44],html:`<div class="pto ${si?'v':vi(p)?'y':''} ${p.f>14?'f':''}"></div>`})}).on('click',()=>abre(p)).addTo(capaLugares);
  }
 }
 async function resumen(p){
@@ -285,7 +292,7 @@ let abiertoT=0;
 async function abre(p,auto){
  abierto=p;abiertoT=Date.now();capa=0;capas=[];
  $('hoja').classList.add('on');
- $('h-c').innerHTML=cieloDe(p)+'<section class="t capa on" style="--f:#dba45c;--c:#2b1712"><button type="button"><b>Hoy</b><span>Buscando su historia…</span></button></section>';$('h-c').scrollTop=0;pintaRepro();
+ $('h-c').innerHTML=cieloDe(p)+'<section class="t capa on" style="--f:#dba45c;--c:#2b1712"><button type="button"><b>Hoy</b><span>Buscando su historia…</span></button></section>';$('h-c').scrollTop=0;pintaRepro();marcaVisto(p);
  try{await resumen(p)}catch(e){}
  const f=await antiguas(p);
  if(auto||(pos&&dist(pos[0],pos[1],p.la,p.lo)<80))ganaFoto(p,f);
@@ -366,7 +373,7 @@ function limpia_(){
  setTimeout(()=>momento({arte:`<img class="img" ${srcF(f.src)} alt="">`,t:'Ya es tuya',x:`${nombre(p.t)}, ${f.a}. Está en tu pasaporte.`,b:'Seguir',son:'sello'}),1300);
 }
 $('h-c').addEventListener('click',e=>{
- const v=e.target.closest('[data-fui]');if(v&&abierto){const p=abierto;if(fui(p))delete g.idos[p.id];else marcaIdo(p);guarda();pinta();suena.sello();v.outerHTML=botonFui(p);$('h-c').querySelector('[data-fui]').focus();return}
+ const v=e.target.closest('[data-fui]');if(v&&abierto){const p=abierto;if(fui(p))delete g.idos[p.id];else marcaIdo(p);guarda();pinta();pintaPlan();refresca(true);suena.sello();v.outerHTML=botonFui(p);$('h-c').querySelector('[data-fui]').focus();return}
  const b=e.target.closest('[data-capa]');if(b)return baja(+b.dataset.capa);
  const o=e.target.closest('[data-otro]');if(o){suena.toca();return abre(lugares.get(+o.dataset.otro))}
  if(e.target.matches('.foto'))e.target.classList.toggle('entera');
@@ -1106,7 +1113,7 @@ function inicio(){
    <div class="fila donde-pie"><span class="fia ${u.e}">${u.e==='mano'?'La marcaste tú':u.e==='segura'?`Margen de ${km(gps.p)}`:`Aproximada, ${km(gps.p)} de margen`}</span>${u.e==='mano'&&!g.casa?'<button type="button" data-i="gps">Volver al GPS</button>':CORRIGE+'No estoy aquí</button>'}</div></div>`
    :mal?`<div class="cielo aqui"><small>${espera_?'Un momento':'Tu ubicación'}</small><h2>${espera_?'Buscando dónde estás…':'No sé bien dónde estás'}</h2><p>${espera_?'Espero una medida buena antes de decirte nada.':esc(sinGps||(gps&&gps.p>900?`El teléfono solo me da una zona de ${km(gps.p)}. Activa la ubicación precisa en sus ajustes, o márcala tú.`:gps?`El GPS tiene ${km(gps.p)} de margen. Prueba al aire libre, o márcala tú.`:NOSE))}</p><button class="btn osc2 ancho" type="button" data-i="fija">Marcar en el mapa</button></div>`
    :`<div class="cielo"><small>${x.s}</small><h2>${x.h}</h2>${sinGps&&!gps?`<p>${esc(sinGps)}</p>`:''}<img class="arte baja_" src="${x.fuera?'arte/pampa.webp':PORTADA}" alt=""></div>`)+`
-   <div class="ops">${cs.length?`<section class="t cercas"><h3>Lo que tienes cerca</h3>${cs.map((q,i)=>`<button type="button" data-par="${q.p.id}"><i class="num">${i+1}</i><span><b>${esc(nombre(q.p.t))}</b>A ${unos}${km(q.d)}${fui(q.p)?', ya estuviste':g.oidos[q.p.id]?', ya lo escuchaste':''}</span></button>`).join('')}<button class="btn osc2 ancho" type="button" data-i="mapa">Ver todo en el mapa</button></section>`:''}
+   <div class="ops">${cs.length?`<section class="t cercas"><h3>Lo que tienes cerca</h3>${cs.map((q,i)=>`<button type="button" data-par="${q.p.id}"><i class="num ${deVisto(q.p)}">${i+1}</i><span><b>${esc(nombre(q.p.t))}</b>A ${unos}${km(q.d)}</span>${diVisto(q.p)?`<em class="ya-vi ${deVisto(q.p)}">${diVisto(q.p)}</em>`:''}</button>`).join('')}<button class="btn osc2 ancho" type="button" data-i="mapa">Ver todo en el mapa</button></section>`:''}
    ${sabe?avisoCapa():''}${mal&&!(rumbo()||x.i==='plan')?'':`<section class="t prox" ${cs.length?'style="--f:var(--barro);--c:var(--crema)"':''}><div class="cab"><div><p class="sobre">${sabe&&x.l==='Tu próximo paso'?x.h:x.l}</p><h3>${x.t}</h3></div><img src="arte/${x.arte}.webp" alt=""></div><p>${x.x}</p>${x.prog||''}<button class="btn ${cs.length?'':'osc2'} ancho" type="button" data-i="${x.i}">${x.b}</button></section>`}
    <section class="t otra" style="--f:var(--marron)"><button class="dime" type="button" data-i="dime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg><span><b>Dime qué te apetece</b>Unas preguntas y te propongo algo</span></button></section>${l.map((o,i)=>`<button class="t op" type="button" data-i="${o.k}" style="--f:${TONOS[Math.min(5,i+2)][0]};--c:var(--crema);--i:${i+2}"><b>${o.t}</b><span>${o.x}</span></button>`).join('')}</div>`;
   }
@@ -1132,7 +1139,7 @@ function inicio(){
   ${cerca||g.casa||d===null?'<button class="btn ancho" type="button" data-i="empezar">Empezar a caminar</button>':`<a class="btn ancho" href="${ir}" target="_blank" rel="noopener">Cómo llegar</a>`}
   <button class="btn sec ancho" type="button" data-i="vermapa">Ver el recorrido en el mapa</button>
   <h3>Tus ${ps.length} paradas</h3>
-  <ol class="pasos">${ps.map((x,k)=>`<li class="${p.ya[x.id]?'ya':''}" data-par="${x.id}" style="--i:${k}"><button type="button"><i>${k+1}</i><span><b>${esc(nombre(x.t))}</b>${k?`A ${km(dist(ps[k-1].la,ps[k-1].lo,x.la,x.lo)*1.3)} de la anterior`:'Aquí empieza'}${p.b&&x.b!==p.b?` · ${esc(bonito(x.b))}`:''}</span>${x.s?'':`<img src="${papel(x)}" alt="" loading="lazy">`}</button></li>`).join('')}</ol>
+  <ol class="pasos">${ps.map((x,k)=>`<li class="${p.ya[x.id]?'ya':deVisto(x)}" data-par="${x.id}" style="--i:${k}"><button type="button"><i>${k+1}</i><span><b>${esc(nombre(x.t))}</b>${k?`A ${km(dist(ps[k-1].la,ps[k-1].lo,x.la,x.lo)*1.3)} de la anterior`:'Aquí empieza'}${p.b&&x.b!==p.b?` · ${esc(bonito(x.b))}`:''}</span>${x.s?'':`<img src="${papel(x)}" alt="" loading="lazy">`}</button></li>`).join('')}</ol>
   <button class="btn sec ancho" type="button" data-i="quitar">Quitar este paseo</button></div>`;
  }else{paso='casa';return inicio()}
  const nuevoPaso=ultPaso!==paso;ultPaso=paso;c.classList.toggle('entra',nuevoPaso);
@@ -1147,7 +1154,7 @@ function pintaMini(){
  mMini.invalidateSize({animate:false});const y=[gps.la,gps.lo],cs=PAR.map(p=>({p,d:dist(...y,p.la,p.lo)})).sort((a,b)=>a.d-b.d).slice(0,3);
  const r=Math.min(700,Math.max(90,gps.p,...cs.filter(c=>c.d<700).map(c=>c.d)));mMini.fitBounds(L.latLng(y).toBounds(r*2.3),{animate:false,maxZoom:18});
  capaMini.clearLayers();if(gps.p>25)L.circle(y,{radius:gps.p,interactive:false,color:'#1f6f8b',weight:2,fillOpacity:.12}).addTo(capaMini);
- cs.forEach((c,i)=>L.marker([c.p.la,c.p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[34,32],html:`<div class="num chico">${i+1}</div>`})}).addTo(capaMini));
+ cs.forEach((c,i)=>L.marker([c.p.la,c.p.lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[34,32],html:`<div class="num chico ${deVisto(c.p)}">${i+1}</div>`})}).addTo(capaMini));
  L.marker(y,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[26,26],html:'<div class="yo"></div>'})}).addTo(capaMini);
 }
 const quedan=()=>g.plan?g.plan.ids.filter(i=>!g.plan.ya[i]).length:0;
@@ -1257,7 +1264,7 @@ $('inicio').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bu
 const capaPlan=L.layerGroup().addTo(mapa);
 const delPlan=()=>(g.plan?.ids||[]).map(i=>PAR.find(p=>p.id===i)).filter(Boolean);
 const linea=l=>[L.polyline(l,{color:'#fff3e2',weight:9,opacity:.9,interactive:false}),L.polyline(l,{color:'#8a4433',weight:5,dashArray:'1 10',lineCap:'round',interactive:false})];
-const hito=(p,k,nace)=>L.marker([p.la,p.lo],{title:p.t,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[42,39],html:`<div class="num ${g.plan.ya[p.id]?'ya':''} ${nace?'nace':''}">${k+1}</div>`})}).on('click',()=>abre(lugares.get(p.id)||p)).addTo(capaPlan);
+const hito=(p,k,nace)=>L.marker([p.la,p.lo],{title:p.t,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[42,39],html:`<div class="num ${g.plan.ya[p.id]?'ya':deVisto(p)} ${nace?'nace':''}">${k+1}</div>`})}).on('click',()=>abre(lugares.get(p.id)||p)).addTo(capaPlan);
 let dibujando=0;
 function pintaPlan(){
  dibujando++;capaPlan.clearLayers();const ps=delPlan();if(!ps.length||rumbo())return;
